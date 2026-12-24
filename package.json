@@ -42,6 +42,7 @@
   "files": [
     "bin/",
     "src/",
+    "completions/",
     "docs/FORMAT.md",
     "docs/FORMAT.fr.md"
   ],

@@ -197,6 +197,22 @@ les données sont incomplètes. Les messages vont sur la sortie d'erreur, jamais
 dans les données. Ils sont en français ou en anglais, selon la langue du système
 (`LANG=en_US.UTF-8` pour l'anglais).
 
+**Complétion du terminal** : les scripts sont dans [`completions/`](completions)
+et dans le paquet npm. Ils complètent les commandes, les options et les fichiers
+(seulement les `.cadenas` et `.age` après `unlock` et `verify`). Depuis une copie
+de ce dossier :
+
+```bash
+# bash, dans ~/.bashrc
+source /chemin/vers/completions/cadenas.bash
+
+# zsh, dans ~/.zshrc, avant compinit
+fpath=(/chemin/vers/completions $fpath)
+
+# fish
+cp completions/cadenas.fish ~/.config/fish/completions/
+```
+
 Codes de sortie : `0` succès, `1` erreur, `2` mauvaise utilisation, `130` annulation.
 
 ## Formats `.cadenas` et `.age`
@@ -294,6 +310,7 @@ Organisation :
 src/        cœur partagé (formats, détection, noms de fichiers)
 web/        site (page, styles, worker de chiffrement)
 bin/        ligne de commande
+completions/  complétion du terminal (bash, zsh, fish)
 docker/     configuration nginx de l'image
 docs/       format, architecture, argumentaire de sécurité
 site-docs/  site de documentation (docs.getcadenas.com)

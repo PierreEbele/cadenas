@@ -4,7 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import { createReadStream, createWriteStream, readFileSync, rmSync } from 'node:fs';
-import { chmod, link, lstat, open, readdir, rename, rm, stat } from 'node:fs/promises';
+import { chmod, link, lstat, open, readdir, realpath, rename, rm, stat } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { argv, exit, stderr, stdin, stdout } from 'node:process';
 import { Readable } from 'node:stream';
@@ -36,7 +36,7 @@ const version =
 const LANG = detectLanguage();
 const t = translator(LANG);
 
-const COMMANDS = { lock: 'lock', encrypt: 'lock', unlock: 'unlock', decrypt: 'unlock', verify: 'verify' };
+const COMMANDS = { lock: 'lock', encrypt: 'lock', unlock: 'unlock', decrypt: 'unlock', verify: 'verify', rekey: 'rekey' };
 const STDIO = '-';
 
 /** Erreur d'utilisation (code de sortie 2). */
@@ -55,6 +55,7 @@ async function main() {
         'hide-name': { type: 'boolean', default: false },
         'password-stdin': { type: 'boolean', default: false },
         'password-file': { type: 'string' },
+        'new-password-file': { type: 'string' },
         words: { type: 'string', short: 'w' },
         lang: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
@@ -96,7 +97,13 @@ async function main() {
     throw new UsageError(t('usage.verifyWrites'));
   }
 
+  if (options['new-password-file'] !== undefined && command !== 'rekey') throw new UsageError(t('usage.newPasswordRekeyOnly'));
+  if (command === 'rekey' && (inputs.length > 1 || inputs[0] === STDIO || options.output !== undefined || options.force)) {
+    throw new UsageError(t('usage.rekeyInPlace'));
+  }
+
   if (command === 'lock') await lock(inputs, options);
+  else if (command === 'rekey') await rekey(inputs[0], options);
   else if (inputs.length === 1) await (command === 'unlock' ? unlock : verify)(inputs[0], options);
   else await (command === 'unlock' ? unlockMany : verifyMany)(inputs, options);
 }
@@ -220,6 +227,53 @@ async function forEachFile(inputs, options, summary, action) {
   }
   stderr.write(`${t(summary, { done, count: inputs.length })}\n`);
   if (done < inputs.length) process.exitCode = 1;
+}
+
+/**
+ * Change le mot de passe d'un fichier, dans le même format. Le contenu passe
+ * du déchiffrement au chiffrement en mémoire, bloc par bloc : rien n'est écrit
+ * en clair sur le disque. L'original n'est remplacé qu'une fois relu et
+ * authentifié jusqu'au bout.
+ */
+async function rekey(input, options) {
+  const source = await openEncrypted(input);
+  // Un lien symbolique reste en place : c'est le fichier visé qui est remplacé.
+  const path = await realpath(source.path);
+  const { mode } = await stat(path);
+
+  const password = await readPassword(options, { confirm: false, stdinIsData: false });
+  const progress = new Progress(t('progress.rekey'), source.size);
+  try {
+    progress.phase(t('progress.key'));
+    const { format, stream } = await decrypt(Readable.toWeb(Readable.from(readThenClose(path))), password);
+    progress.done();
+    // Demandé seulement une fois l'ancien mot de passe reconnu ; la progression
+    // ne démarre qu'après, pour ne pas s'afficher par-dessus la question.
+    const newPassword = await readNewPassword(options);
+    progress.phase(t('progress.key'));
+    await writeOutput(await encrypt(progress.count(stream), newPassword, { format }), path, { inPlace: true });
+  } finally {
+    progress.done();
+  }
+  await chmod(path, mode & 0o777);
+  stderr.write(`${t('done.rekeyed', { path: displayPath(path) })}\n`);
+}
+
+/**
+ * Lit un fichier et ne signale la fin qu'une fois celui-ci fermé : Windows
+ * refuse de remplacer un fichier encore ouvert.
+ */
+async function* readThenClose(path) {
+  const handle = await open(path, 'r');
+  try {
+    for (;;) {
+      const { bytesRead, buffer } = await handle.read(Buffer.alloc(64 * 1024));
+      if (bytesRead === 0) return;
+      yield buffer.subarray(0, bytesRead);
+    }
+  } finally {
+    await handle.close();
+  }
 }
 
 /** Déchiffre une source jusqu'au bout sans rien garder du contenu. */
@@ -346,7 +400,17 @@ async function readHead(path) {
 async function readPassword(options, { confirm, stdinIsData }) {
   if (options['password-file']) return readPasswordFromFile(options['password-file']);
   if (options['password-stdin']) return readPasswordFromStdin();
-  const password = await promptPassword(t('prompt.password'), { stdinIsData });
+  return askPassword(t('prompt.password'), { confirm, stdinIsData });
+}
+
+/** Nouveau mot de passe de rekey ; --password-stdin ne donne que l'ancien. */
+async function readNewPassword(options) {
+  if (options['new-password-file']) return readPasswordFromFile(options['new-password-file']);
+  return askPassword(t('prompt.newPassword'), { confirm: true, stdinIsData: options['password-stdin'] });
+}
+
+async function askPassword(question, { confirm, stdinIsData }) {
+  const password = await promptPassword(question, { stdinIsData });
   if (confirm) {
     const again = await promptPassword(t('prompt.confirm'), { stdinIsData });
     if (password !== again) throw new CadenasError('MISMATCH', t('error.MISMATCH'));
@@ -382,7 +446,7 @@ async function ensureWritable(output, force) {
  * fichier partiel. Vers la sortie standard : en flux ; en cas d'erreur, le
  * code de sortie non nul signale que les données sont incomplètes.
  */
-async function writeOutput(webStream, output, { force = false } = {}) {
+async function writeOutput(webStream, output, { force = false, inPlace = false } = {}) {
   if (output === STDIO) return pipeline(Readable.fromWeb(webStream), stdout);
   const temp = join(dirname(output), `.${basename(output)}.${randomBytes(4).toString('hex')}.tmp`);
   // Interruption (Ctrl+C, arrêt) : le fichier temporaire, qui peut contenir
@@ -398,7 +462,10 @@ async function writeOutput(webStream, output, { force = false } = {}) {
     // 0600 : lisible par son seul propriétaire, comme le fichier final qui
     // en hérite (sans effet sous Windows).
     await pipeline(Readable.fromWeb(webStream), createWriteStream(temp, { flags: 'wx', mode: 0o600 }));
-    await replaceFile(temp, output, force);
+    // inPlace : l'original est peut-être la seule copie. Un simple renommage le
+    // remplace d'un coup, ou échoue en le laissant intact.
+    if (inPlace) await rename(temp, output);
+    else await replaceFile(temp, output, force);
   } catch (err) {
     await rm(temp, { force: true });
     throw err;

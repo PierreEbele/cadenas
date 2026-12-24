@@ -164,6 +164,7 @@ cadenas unlock rapport.pdf.cadenas    # → rapport.pdf
 cadenas unlock *.cadenas              # déchiffre plusieurs fichiers, un seul mot de passe demandé
 cadenas verify rapport.pdf.cadenas    # vérifie le fichier et le mot de passe, sans rien écrire
 cadenas verify sauvegardes/*.cadenas  # vérifie plusieurs fichiers, un seul mot de passe demandé
+cadenas rekey rapport.pdf.cadenas     # change le mot de passe, sur place
 cadenas lock photos/                  # → photos.zip.cadenas (tout le dossier)
 cadenas lock a.pdf b.pdf              # → cadenas-AAAA-MM-JJ.zip.cadenas
 cadenas lock --age rapport.pdf        # → rapport.pdf.age, lisible par age / rage
@@ -188,8 +189,9 @@ cadenas unlock projet.tar.cadenas -o - --password-file ~/.cle | tar x
 | `--age` | chiffre au format age (avec `lock`) |
 | `--password-file <fichier>` | lit le mot de passe dans un fichier (première ligne) |
 | `--password-stdin` | lit le mot de passe sur l'entrée standard |
+| `--new-password-file <fichier>` | lit le nouveau mot de passe dans un fichier (avec `rekey`) |
 | `-h, --help` / `-v, --version` | aide / version |
-| `-w, --words <n>` | nombre de mots de `passphrase` (5 par défaut) |
+| `-w, --words <n>` | nombre de mots de `passphrase` (6 par défaut) |
 | `--lang <fr\|en>` | langue des mots de `passphrase` (fr par défaut) |
 
 Le mot de passe est demandé sans écho (deux fois pour chiffrer), directement dans

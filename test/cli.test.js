@@ -1,7 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -359,6 +359,72 @@ describe('verify', () => {
     assert.equal(wrong.stderr.match(/Mot de passe incorrect/g).length, 2);
   });
 
+});
+
+describe('rekey', () => {
+  const NEW = ['--new-password-file', 'nouveau.txt'];
+  before(() => {
+    writeFileSync(file('nouveau.txt'), 'nouveau\n');
+    writeFileSync(file('rk.txt'), 'x'.repeat(200_000));
+  });
+  const lockFresh = (...args) => {
+    rmSync(file('rk.txt.cadenas'), { force: true });
+    assert.equal(cadenas(['lock', '--password-stdin', '-o', 'rk.txt.cadenas', ...args, 'rk.txt'], 'ancien').code, 0);
+    return readFileSync(file('rk.txt.cadenas'));
+  };
+  const opens = (password) => cadenas(['verify', '--password-stdin', 'rk.txt.cadenas'], password).code === 0;
+
+  for (const [format, args] of [['cadenas', []], ['age', ['--age']]]) {
+    test(`change le mot de passe sur place, au format ${format}`, () => {
+      const before = lockFresh(...args);
+      const result = cadenas(['rekey', '--password-stdin', ...NEW, 'rk.txt.cadenas'], 'ancien');
+      assert.equal(result.code, 0, result.stderr);
+      assert.match(result.stderr, /Mot de passe changé : rk\.txt\.cadenas/);
+      assert.ok(opens('nouveau'));
+      assert.ok(!opens('ancien'));
+      const after = readFileSync(file('rk.txt.cadenas'));
+      assert.deepEqual(after.subarray(0, 7), before.subarray(0, 7));
+      const plain = cadenas(['unlock', '--password-stdin', '-o', '-', 'rk.txt.cadenas'], 'nouveau').stdout;
+      assert.equal(plain, 'x'.repeat(200_000));
+    });
+  }
+
+  test('mot de passe faux, fichier altéré ou nouveau mot de passe vide : original intact', () => {
+    const original = lockFresh();
+    const unchanged = () => {
+      assert.deepEqual(readFileSync(file('rk.txt.cadenas')), original);
+      assert.deepEqual(readdirSync(dir).filter((name) => name.endsWith('.tmp')), []);
+    };
+    assert.equal(cadenas(['rekey', '--password-stdin', ...NEW, 'rk.txt.cadenas'], 'faux').code, 1);
+    unchanged();
+    writeFileSync(file('vide.txt'), '');
+    assert.equal(cadenas(['rekey', '--password-stdin', '--new-password-file', 'vide.txt', 'rk.txt.cadenas'], 'ancien').code, 1);
+    unchanged();
+    original[original.length - 1] ^= 1; // dernier bloc : l'erreur n'arrive qu'à la fin
+    writeFileSync(file('rk.txt.cadenas'), original);
+    const altered = cadenas(['rekey', '--password-stdin', ...NEW, 'rk.txt.cadenas'], 'ancien');
+    assert.equal(altered.code, 1);
+    assert.match(altered.stderr, /endommagé/);
+    unchanged();
+  });
+
+  test('garde les droits du fichier et le lien symbolique', { skip: process.platform === 'win32' }, () => {
+    lockFresh();
+    chmodSync(file('rk.txt.cadenas'), 0o640);
+    symlinkSync('rk.txt.cadenas', file('rk-lien.cadenas'));
+    assert.equal(cadenas(['rekey', '--password-stdin', ...NEW, 'rk-lien.cadenas'], 'ancien').code, 0);
+    assert.ok(lstatSync(file('rk-lien.cadenas')).isSymbolicLink());
+    assert.equal(statSync(file('rk.txt.cadenas')).mode & 0o777, 0o640);
+    assert.ok(opens('nouveau'));
+  });
+
+  test('utilisations refusées : code 2', () => {
+    assert.equal(cadenas(['rekey', 'a.cadenas', 'b.cadenas']).code, 2);
+    assert.equal(cadenas(['rekey', '-o', 'b.cadenas', 'a.cadenas']).code, 2);
+    assert.equal(cadenas(['rekey', '-f', 'a.cadenas']).code, 2);
+    assert.equal(cadenas(['rekey', '-']).code, 2);
+    assert.equal(cadenas(['unlock', ...NEW, 'a.cadenas']).code, 2);
+  });
 });
 
 describe('unlock sur plusieurs fichiers', () => {

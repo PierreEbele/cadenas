@@ -162,6 +162,7 @@ cadenas unlock report.pdf.cadenas     # → report.pdf
 cadenas unlock *.cadenas              # decrypts several files, asks for the password once
 cadenas verify report.pdf.cadenas     # checks the file and password, writes nothing
 cadenas verify backups/*.cadenas      # checks several files, asks for the password once
+cadenas rekey report.pdf.cadenas      # changes the password, in place
 cadenas lock photos/                  # → photos.zip.cadenas (the whole folder)
 cadenas lock a.pdf b.pdf              # → cadenas-YYYY-MM-DD.zip.cadenas
 cadenas lock --age report.pdf         # → report.pdf.age, readable by age / rage
@@ -186,8 +187,9 @@ cadenas unlock project.tar.cadenas -o - --password-file ~/.key | tar x
 | `--age` | encrypt in the age format (with `lock`) |
 | `--password-file <file>` | read the password from a file (first line) |
 | `--password-stdin` | read the password from standard input |
+| `--new-password-file <file>` | read the new password from a file (with `rekey`) |
 | `-h, --help` / `-v, --version` | help / version |
-| `-w, --words <n>` | number of words for `passphrase` (default 5) |
+| `-w, --words <n>` | number of words for `passphrase` (default 6) |
 | `--lang <fr\|en>` | language of the `passphrase` words (default fr) |
 
 The password is asked without echo (twice when encrypting), directly in the

@@ -14,7 +14,7 @@ test('chaque commande et chaque option de l’aide est complétée dans chaque s
   assert.ok(options.length >= 10);
   for (const name of ['cadenas.bash', '_cadenas', 'cadenas.fish']) {
     const source = readFileSync(script(name), 'utf8');
-    for (const command of ['lock', 'unlock', 'verify', 'passphrase']) assert.ok(source.includes(command), `${name} : ${command}`);
+    for (const command of ['lock', 'unlock', 'verify', 'rekey', 'passphrase']) assert.ok(source.includes(command), `${name} : ${command}`);
     for (const option of options) {
       assert.match(source, new RegExp(`(--|-l )${option}\\b`), `${name} : --${option}`);
     }
@@ -40,7 +40,7 @@ describe('bash', { skip: process.platform === 'win32' }, () => {
   }
 
   test('commandes et options', () => {
-    assert.deepEqual(complete(''), ['lock', 'passphrase', 'unlock', 'verify']);
+    assert.deepEqual(complete(''), ['lock', 'passphrase', 'rekey', 'unlock', 'verify']);
     assert.deepEqual(complete('un'), ['unlock']);
     assert.deepEqual(complete('verify', '--'), ['--help', '--password-file', '--password-stdin']);
     assert.deepEqual(complete('passphrase', '--lang', ''), ['en', 'fr']);

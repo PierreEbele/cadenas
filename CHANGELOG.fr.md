@@ -11,6 +11,8 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Ajouté
 
+- `cadenas rekey` change le mot de passe d'un fichier chiffré, sans écrire son
+  contenu en clair sur le disque.
 - `cadenas unlock` accepte plusieurs fichiers : le mot de passe est demandé une
   seule fois, et un fichier en erreur n'arrête pas les autres.
 - `cadenas verify` accepte plusieurs fichiers : le mot de passe est demandé une

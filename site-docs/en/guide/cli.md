@@ -62,6 +62,7 @@ cadenas passphrase                   # → random 6-word passphrase
 | `lock <file\|folder>…` | encrypt; several files or a folder give an encrypted `.zip` archive |
 | `unlock <file>…` | decrypt `.cadenas` or `.age` files (format detected automatically), each next to the original |
 | `verify <file>…` | check the files and the password without writing anything |
+| `rekey <file>` | change the password of an encrypted file, in place |
 | `passphrase` | generate a random passphrase |
 
 A decrypted `.zip` archive opens with any tool.
@@ -76,6 +77,7 @@ A decrypted `.zip` archive opens with any tool.
 | `--hide-name` | hide the name: the file(s) are stored in a `.zip` archive, the result is named `cadenas-YYYY-MM-DD.zip.cadenas` (with `lock`) |
 | `--password-file <file>` | read the password from a file (first line) |
 | `--password-stdin` | read the password from standard input |
+| `--new-password-file <file>` | read the new password from a file (with `rekey`) |
 | `-h, --help` / `-v, --version` | help / version |
 
 `passphrase` options:
@@ -93,6 +95,15 @@ from standard input.
 
 Never pass the password as an argument: it would stay in the shell history.
 In scripts, use `--password-file` or `--password-stdin`.
+
+## Change a password
+
+`cadenas rekey report.pdf.cadenas` asks for the current password, then for the
+new one twice. The content is never written unencrypted to disk, and the
+original file is only replaced once the new one is complete.
+
+Copies already sent or backed up still open with the old password: if it has
+leaked, changing it does not protect them.
 
 ## Scripts and backups
 

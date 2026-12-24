@@ -30,6 +30,18 @@ ne fait qu'une chose : ouvrir des fichiers chiffrés. C'est l'adresse à donner 
 votre destinataire (voir [Envoyer un fichier chiffré](./sharing)).
 :::
 
+## Chiffrer un texte
+
+Pour un code, un identifiant ou une note, inutile de créer un fichier : cliquez
+sur **Écrire un texte**. cadenas donne un bloc de texte chiffré, à coller dans un
+e-mail ou une messagerie.
+
+Pour l'ouvrir, votre destinataire va sur
+[getcadenas.com/#dechiffrer](https://getcadenas.com/#dechiffrer), clique sur
+**Coller un message chiffré** et tape le mot de passe. Le message est au format
+age : enregistré dans un fichier, il s'ouvre aussi avec `cadenas unlock` ou
+`age -d`.
+
 ## Hors ligne et installation
 
 Après une première visite, **le site fonctionne hors ligne**. Il peut aussi

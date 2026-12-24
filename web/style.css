@@ -208,12 +208,16 @@ a {
 }
 
 .alt-pick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.25rem;
   margin: 0.5rem 0 0;
-  text-align: center;
 }
 
-.alt-pick:has(> button[hidden]) {
-  display: none;
+/* Première ligne de la carte, à la place de la zone de dépôt */
+.field.text-field {
+  margin-top: 0;
 }
 
 .view-switch {
@@ -319,7 +323,8 @@ a {
 }
 
 input[type='password'],
-input[type='text'] {
+input[type='text'],
+textarea {
   width: 100%;
   font: inherit;
   color: var(--text);
@@ -331,13 +336,27 @@ input[type='text'] {
 }
 
 input[type='password']:focus,
-input[type='text']:focus {
+input[type='text']:focus,
+textarea:focus {
   outline: none;
   border-color: var(--focus);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
 }
 
-input[aria-invalid='true'] {
+textarea {
+  display: block;
+  resize: vertical;
+}
+
+/* Un message chiffré tient sur des lignes de 64 caractères. */
+#result-text {
+  margin-top: 0.9rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+input[aria-invalid='true'],
+textarea[aria-invalid='true'] {
   border-color: var(--danger);
 }
 

@@ -4,6 +4,7 @@ import { version } from '../package.json';
 import { collectDrop, collectInput, entriesFromDrop } from './files.js';
 import { LANGUAGE_NAMES, applyTranslations, getLanguage, setLanguage, t } from './i18n.js';
 import { assess } from './strength.js';
+import { extractMessage, isMessage } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -40,11 +41,17 @@ const ui = {
   viewSwitchButton: $('view-switch-button'),
   share: $('share'),
   shareLink: $('share-link'),
+  sharePassword: $('share-password'),
   dropzone: $('dropzone'),
   fileInput: $('file'),
   folderInput: $('folder'),
   pickFolder: $('pick-folder'),
   altPick: $('alt-pick'),
+  writeText: $('write-text'),
+  textField: $('text-field'),
+  textLabel: $('text-label'),
+  text: $('text'),
+  leaveText: $('leave-text'),
   emptyView: document.querySelector('.dropzone-empty'),
   fileView: document.querySelector('.dropzone-file'),
   fileBadge: $('file-badge'),
@@ -77,7 +84,9 @@ const ui = {
   resultTitle: $('result-title'),
   resultDetail: $('result-detail'),
   resultHint: $('result-hint'),
+  resultText: $('result-text'),
   download: $('download'),
+  copyResult: $('copy-result'),
   restart: $('restart'),
   error: $('error'),
   lang: $('lang'),
@@ -90,6 +99,7 @@ const state = {
   folder: null, // nom du dossier choisi, s'il n'y en a qu'un
   archive: false, // plusieurs fichiers (ou un dossier) → archive .zip
   file: null, // le fichier, s'il n'y en a qu'un
+  text: false, // un texte saisi, au lieu d'un fichier
   view: DECRYPT_HASHES.includes(location.hash) ? 'decrypt' : 'encrypt', // page d'accueil : chiffrer ou déchiffrer
   mode: 'encrypt', // 'encrypt' | 'decrypt' : ce que le fichier choisi déclenche
   sourceFormat: null, // format détecté si le fichier est déjà chiffré
@@ -100,6 +110,7 @@ const state = {
   result: null, // { encrypting, name, size } du dernier résultat affiché
   error: null, // { key, params, file } de l'erreur affichée, pour la retraduire
   copyKey: 'generated.copy',
+  copyResultKey: 'text.copy',
 };
 
 ui.fileInput.value = '';
@@ -165,6 +176,7 @@ function render() {
   updateStrength();
   ui.copy.textContent = t(state.copyKey);
   if (state.items.length > 0) renderFile();
+  if (state.text) renderText();
   if (state.result) renderResult();
   if (state.error) renderError();
 }
@@ -183,6 +195,7 @@ function renderView() {
   ui.viewSwitchButton.dataset.i18n = decrypt ? 'switch.toEncrypt' : 'switch.toDecrypt';
   ui.restart.dataset.i18n = decrypt ? 'result.restartDecrypt' : 'result.restart';
   ui.pickFolder.hidden = decrypt;
+  ui.writeText.dataset.i18n = decrypt ? 'text.openDecrypt' : 'text.open';
 }
 
 function setView(view) {
@@ -253,6 +266,7 @@ async function selectItems({ items, folder }) {
     if (!sourceFormat && ext) return showError('error.damagedEncrypted', { ext });
   }
   if (state.view === 'decrypt' && !sourceFormat && !allEncrypted) return showError('error.notEncrypted');
+  if (state.text) closeText();
   Object.assign(state, { items, folder, archive, file: archive ? null : items[0].file, sourceFormat });
   state.mode = sourceFormat || allEncrypted ? 'decrypt' : 'encrypt';
   ui.password.value = '';
@@ -287,16 +301,82 @@ function renderFile() {
       : t('file.willDecrypt', { size });
   }
 
+  renderOptions();
+}
+
+/** Ne montre que les options utiles à ce qui est choisi. */
+function renderOptions() {
+  const encrypting = state.mode === 'encrypt';
   ui.options.disabled = false;
   ui.confirmField.hidden = !encrypting;
-  ui.formatField.hidden = !encrypting;
-  ui.hideNameField.hidden = !encrypting;
+  ui.formatField.hidden = !encrypting || state.text;
+  ui.hideNameField.hidden = !encrypting || state.text;
   ui.hint.hidden = !encrypting;
   ui.strength.hidden = !encrypting;
   ui.generate.hidden = !encrypting;
   ui.password.autocomplete = encrypting ? 'new-password' : 'current-password';
   ui.submit.textContent = t(encrypting ? 'action.encrypt' : 'action.decrypt');
 }
+
+// ---------------------------------------------------------------------------
+// Texte saisi : chiffré en un message à copier-coller (voir text.js), ou
+// message reçu à ouvrir. Reconnu tout seul, comme pour un fichier.
+
+ui.writeText.addEventListener('click', () => {
+  hideError();
+  state.text = true;
+  ui.dropzone.hidden = true;
+  ui.altPick.hidden = true;
+  ui.viewSwitch.hidden = true;
+  ui.textField.hidden = false;
+  renderText();
+  updateStrength();
+  ui.text.focus();
+});
+ui.leaveText.addEventListener('click', () => reset());
+ui.text.addEventListener('input', () => {
+  clearInvalid();
+  renderText();
+});
+
+function renderText() {
+  state.mode = state.view === 'decrypt' || isMessage(ui.text.value) ? 'decrypt' : 'encrypt';
+  ui.textLabel.dataset.i18n = state.mode === 'encrypt' ? 'text.label' : 'text.labelDecrypt';
+  ui.textLabel.textContent = t(ui.textLabel.dataset.i18n);
+  renderOptions();
+}
+
+function closeText() {
+  state.text = false;
+  ui.text.value = '';
+  ui.textField.hidden = true;
+  ui.dropzone.hidden = false;
+}
+
+function submitText(password) {
+  const encrypting = state.mode === 'encrypt';
+  const content = encrypting ? ui.text.value : extractMessage(ui.text.value);
+  const file = new File([content], 'message.txt');
+  run({ files: [{ file, path: file.name }], archive: false, password, mode: state.mode, format: 'age', armor: encrypting }, file.name);
+}
+
+/** Erreur à signaler avant de demander un mot de passe, ou null. */
+function textError() {
+  if (!ui.text.value.trim()) return 'error.noText';
+  if (state.mode === 'decrypt' && !extractMessage(ui.text.value)) return 'error.notMessage';
+  return null;
+}
+
+ui.copyResult.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(ui.resultText.value);
+    state.copyResultKey = 'text.copied';
+  } catch {
+    ui.resultText.select();
+    state.copyResultKey = 'text.selected';
+  }
+  ui.copyResult.textContent = t(state.copyResultKey);
+});
 
 // ---------------------------------------------------------------------------
 // Mot de passe
@@ -356,6 +436,7 @@ function updateStrength() {
 function clearInvalid() {
   ui.password.removeAttribute('aria-invalid');
   ui.confirm.removeAttribute('aria-invalid');
+  ui.text.removeAttribute('aria-invalid');
   hideError();
 }
 
@@ -364,10 +445,16 @@ function clearInvalid() {
 
 ui.form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (state.items.length === 0 || isBusy()) return;
+  if ((state.items.length === 0 && !state.text) || isBusy()) return;
   const password = ui.password.value;
   const encrypting = state.mode === 'encrypt';
 
+  const invalidText = state.text ? textError() : null;
+  if (invalidText) {
+    ui.text.setAttribute('aria-invalid', 'true');
+    ui.text.focus();
+    return showError(invalidText);
+  }
   if (!password) {
     ui.password.setAttribute('aria-invalid', 'true');
     ui.password.focus();
@@ -378,6 +465,8 @@ ui.form.addEventListener('submit', async (event) => {
     ui.confirm.focus();
     return showError('error.mismatch');
   }
+
+  if (state.text) return submitText(password);
 
   const format = encrypting ? ui.form.elements.format.value : null;
   // Nom masqué : même un fichier seul est rangé dans une archive, qui garde
@@ -524,8 +613,10 @@ function setProgress(ratio, label, detail) {
   ui.progressDetail.textContent = detail;
 }
 
-function showResult(job, name, { blob, saved, size }) {
+async function showResult(job, name, { blob, saved, size }) {
   const encrypting = job.mode === 'encrypt';
+  const text = state.text ? await readText(blob) : null;
+  if (text !== null) return showTextResult(encrypting, text);
   // Déjà sur le disque : rien à télécharger, rien à perdre en quittant la page.
   state.downloadUrl = saved ? null : URL.createObjectURL(blob);
   state.downloaded = Boolean(saved);
@@ -539,15 +630,55 @@ function showResult(job, name, { blob, saved, size }) {
     ui.download.download = name;
   }
   renderResult();
+  clearPasswords();
+  (saved ? ui.restart : ui.download).focus();
+}
+
+/** Contenu en texte, ou null : un message peut aussi contenir un fichier quelconque. */
+async function readText(blob) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(await blob.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+function showTextResult(encrypting, text) {
+  state.result = { encrypting, text };
+  state.copyResultKey = 'text.copy';
+  ui.progress.hidden = true;
+  ui.result.hidden = false;
+  ui.download.hidden = true;
+  ui.resultText.value = text;
+  ui.text.value = '';
+  clearPasswords();
+  renderResult();
+  ui.copyResult.focus();
+}
+
+function clearPasswords() {
   ui.password.value = '';
   ui.confirm.value = '';
   setRevealed(false);
   ui.generated.hidden = true;
   updateStrength();
-  (saved ? ui.restart : ui.download).focus();
 }
 
 function renderResult() {
+  const isText = state.result.text !== undefined;
+  ui.resultText.hidden = !isText;
+  ui.copyResult.hidden = !isText;
+  ui.copyResult.textContent = t(state.copyResultKey);
+  ui.resultDetail.hidden = isText && !state.result.encrypting;
+  ui.restart.textContent = t(isText ? 'text.restart' : ui.restart.dataset.i18n);
+  ui.sharePassword.textContent = t(isText ? 'text.sharePassword' : 'result.sharePassword');
+  if (isText) {
+    ui.resultTitle.textContent = t(state.result.encrypting ? 'text.encrypted' : 'text.decrypted');
+    ui.resultDetail.textContent = t('text.hint');
+    ui.resultHint.hidden = true;
+    renderShare();
+    return;
+  }
   const { encrypting, name, size, saved, count } = state.result;
   ui.resultTitle.textContent = encrypting ? t('result.encrypted') : t(count > 1 ? 'result.decryptedMany' : 'result.decrypted', { count });
   ui.resultDetail.textContent = saved
@@ -556,8 +687,12 @@ function renderResult() {
   ui.download.textContent = t('result.download', { name });
   ui.resultHint.hidden = encrypting || !name.toLowerCase().endsWith('.zip');
   ui.resultHint.textContent = t('result.zipHint');
-  // Après un chiffrement : l'adresse où le destinataire pourra l'ouvrir.
-  ui.share.hidden = !encrypting;
+  renderShare();
+}
+
+/** Après un chiffrement : l'adresse où le destinataire pourra l'ouvrir. */
+function renderShare() {
+  ui.share.hidden = !state.result.encrypting;
   const shareUrl = location.origin + location.pathname + t('switch.hash');
   ui.shareLink.href = shareUrl;
   ui.shareLink.textContent = shareUrl.replace(/^https?:\/\//, '');
@@ -614,10 +749,9 @@ function reset() {
   });
   ui.fileInput.value = '';
   ui.folderInput.value = '';
-  ui.password.value = '';
-  ui.confirm.value = '';
-  setRevealed(false);
-  ui.generated.hidden = true;
+  closeText();
+  ui.resultText.value = '';
+  clearPasswords();
   ui.altPick.hidden = false;
   ui.viewSwitch.hidden = false;
   ui.download.hidden = false;

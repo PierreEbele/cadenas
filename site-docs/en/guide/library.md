@@ -25,6 +25,9 @@ const plain = await readAll(stream);
 Data flows as a stream, in 64 KiB chunks: a large file does not need to fit
 in memory if you plug a read stream and a write stream straight in.
 
+With `{ format: 'age', armor: true }`, the result is text, to copy and paste. It
+is kept whole in memory: use it for small contents only.
+
 TypeScript types are included.
 
 ## Errors

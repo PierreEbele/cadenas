@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
+import { loadWordlist } from '../src/passphrase.js';
 import { chooseFiles, decryptInNode, download, encryptInNode, randomBytes, submit } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
@@ -104,16 +105,46 @@ test('nom masqué : nom neutre, nom d’origine rangé dans l’archive', async 
   await expect(page.locator('#hide-name-field')).toBeHidden();
 });
 
-test('la langue bascule en anglais et reste choisie', async ({ page }) => {
+test('la langue choisie s’applique et reste mémorisée', async ({ page }) => {
   const formatLink = page.locator('a[data-i18n="footer.format"]');
   await expect(formatLink).toHaveAttribute('href', 'https://docs.getcadenas.com/reference/format');
-  await page.locator('#lang').click();
+  await page.locator('#lang').selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('#submit')).toHaveText('Encrypt');
   await expect(formatLink).toHaveAttribute('href', 'https://docs.getcadenas.com/en/reference/format');
   await page.reload();
   await expect(page.locator('#submit')).toHaveText('Encrypt');
+  await expect(page.locator('#lang')).toHaveValue('en');
 });
+
+for (const { locale, lang, submitLabel, decrypted } of [
+  { locale: 'es-MX', lang: 'es', submitLabel: 'Cifrar', decrypted: 'Archivo descifrado' },
+  { locale: 'de-AT', lang: 'de', submitLabel: 'Verschlüsseln', decrypted: 'Datei entschlüsselt' },
+]) {
+  test.describe(`navigateur en ${locale}`, () => {
+    test.use({ locale });
+
+    test('le site est traduit, la phrase générée est en anglais', async ({ page }) => {
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.locator('#lang')).toHaveValue(lang);
+      await chooseFiles(page, [{ name: 'note.txt', content: 'traduit' }]);
+      await expect(page.locator('#submit')).toHaveText(submitLabel);
+
+      await page.locator('#generate').click();
+      await expect(page.locator('#generated')).toBeVisible();
+      const words = (await page.locator('#password').inputValue()).split('-');
+      const english = await loadWordlist('en');
+      expect(words.filter((word) => !english.includes(word))).toEqual([]);
+
+      await page.locator('#submit').click();
+      const encrypted = await download(page);
+      await page.locator('#restart').click();
+      await chooseFiles(page, [{ name: encrypted.name, content: encrypted.bytes }]);
+      await submit(page, words.join('-'), { confirm: false });
+      await expect(page.locator('#result-title')).toHaveText(decrypted, { timeout: 60_000 });
+    });
+  });
+}
 
 test('page de déchiffrement (#dechiffrer) : un seul fichier chiffré, rien d’autre', async ({ page }) => {
   await page.goto('./#dechiffrer');

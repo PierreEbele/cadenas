@@ -41,7 +41,9 @@ disk, Firefox and Safari download them as they go.
 
 ## Language
 
-The website is in English or French, depending on the browser language.
+The website is in English, French, Spanish or German, depending on the browser
+language. The list at the bottom of the page changes it. In Spanish and German,
+generated passphrases use English words.
 
 ## Check that nothing is sent
 

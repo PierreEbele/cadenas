@@ -55,7 +55,7 @@ primitives), `hash-wasm` (Argon2id in WebAssembly), `age-encryption` and
 - `files.js` collects the files from a drag and drop or a file picker,
   folders included.
 - `strength.js` estimates password strength, as a guide only.
-- `i18n.js` holds the texts in French and English.
+- `i18n.js` holds the texts in French, English, Spanish and German.
 - `sw-template.js` is the template of the service worker, which caches the
   site for offline use. On Firefox and Safari, it also serves large results
   as downloads while they are being encrypted: the worker sends it one chunk

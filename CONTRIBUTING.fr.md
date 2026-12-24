@@ -37,9 +37,10 @@ npm run dev
   indentation de 2 espaces), guillemets simples, points-virgules, et le
   style du code existant.
 - Commentaires du code en français ; fonctions publiques documentées en JSDoc.
-- Textes affichés à l'utilisateur en français et en anglais : `web/i18n.js`
-  pour le site, `bin/messages.js` pour la ligne de commande (les tests
-  vérifient que les deux langues ont les mêmes clés).
+- Textes affichés à l'utilisateur dans toutes les langues disponibles :
+  `web/i18n.js` pour le site (français, anglais, espagnol, allemand),
+  `bin/messages.js` pour la ligne de commande (français, anglais). Les tests
+  vérifient que toutes les langues ont les mêmes clés.
 
 ## Modifier le format `.cadenas`
 

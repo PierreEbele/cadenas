@@ -37,9 +37,9 @@ npm run dev
   2-space indentation), single quotes, semicolons, and the style of the
   existing code.
 - Code comments in French; public functions documented with JSDoc.
-- User-facing texts in English and French: `web/i18n.js` for the website,
-  `bin/messages.js` for the command line (tests check that both languages
-  have the same keys).
+- User-facing texts in every available language: `web/i18n.js` for the website
+  (English, French, Spanish, German), `bin/messages.js` for the command line
+  (English, French). Tests check that all languages have the same keys.
 
 ## Modifying the `.cadenas` format
 

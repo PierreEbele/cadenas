@@ -92,8 +92,8 @@ Online version: **<https://getcadenas.com/>**
 3. Download the result.
 
 cadenas detects on its own whether a file needs to be encrypted or decrypted.
-The website is available in English and French, following your browser's
-language.
+The website is available in English, French, Spanish and German, following your
+browser's language.
 
 After a first visit, **the website works offline** and can be installed as an
 app (browser menu → “Install cadenas” or “Add to Home Screen”). Results larger

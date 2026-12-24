@@ -2,7 +2,7 @@ import { DETECT_SIZE, detectFormat } from '../src/detect.js';
 import { EXTENSIONS, archiveName, decryptedName, encryptedName } from '../src/names.js';
 import { version } from '../package.json';
 import { collectDrop, collectInput, entriesFromDrop } from './files.js';
-import { applyTranslations, getLanguage, setLanguage, t } from './i18n.js';
+import { LANGUAGE_NAMES, applyTranslations, getLanguage, setLanguage, t } from './i18n.js';
 import { assess } from './strength.js';
 
 const $ = (id) => document.getElementById(id);
@@ -104,6 +104,11 @@ const state = {
 
 ui.fileInput.value = '';
 $('version').textContent = `v${version}`;
+for (const [code, name] of Object.entries(LANGUAGE_NAMES)) {
+  const option = new Option(name, code);
+  option.lang = code;
+  ui.lang.append(option);
+}
 render();
 
 // ---------------------------------------------------------------------------
@@ -146,8 +151,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // ---------------------------------------------------------------------------
 // Langue
 
-ui.lang.addEventListener('click', () => {
-  setLanguage(getLanguage() === 'fr' ? 'en' : 'fr');
+ui.lang.addEventListener('change', () => {
+  setLanguage(ui.lang.value);
   render();
 });
 
@@ -155,7 +160,7 @@ ui.lang.addEventListener('click', () => {
 function render() {
   renderView();
   applyTranslations();
-  ui.lang.lang = getLanguage() === 'fr' ? 'en' : 'fr';
+  ui.lang.value = getLanguage();
   setRevealed(ui.password.type === 'text');
   updateStrength();
   ui.copy.textContent = t(state.copyKey);
@@ -314,10 +319,11 @@ ui.password.addEventListener('input', () => {
 });
 ui.confirm.addEventListener('input', clearInvalid);
 
-// La liste de mots (~60 Ko) n'est chargée qu'au premier clic, dans la langue de l'interface.
+// La liste de mots (~60 Ko) n'est chargée qu'au premier clic, en français ou, pour
+// les autres langues de l'interface, en anglais.
 ui.generate.addEventListener('click', async () => {
   const { generatePassphrase } = await import('../src/passphrase.js');
-  const { passphrase } = await generatePassphrase({ lang: getLanguage() });
+  const { passphrase } = await generatePassphrase({ lang: getLanguage() === 'fr' ? 'fr' : 'en' });
   ui.password.value = passphrase;
   ui.confirm.value = passphrase;
   setRevealed(true);

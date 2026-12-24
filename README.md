@@ -160,6 +160,7 @@ built by this repository:
 cadenas lock report.pdf               # → report.pdf.cadenas
 cadenas unlock report.pdf.cadenas     # → report.pdf
 cadenas verify report.pdf.cadenas     # checks the file and password, writes nothing
+cadenas verify backups/*.cadenas      # checks several files, asks for the password once
 cadenas lock photos/                  # → photos.zip.cadenas (the whole folder)
 cadenas lock a.pdf b.pdf              # → cadenas-YYYY-MM-DD.zip.cadenas
 cadenas lock --age report.pdf         # → report.pdf.age, readable by age / rage

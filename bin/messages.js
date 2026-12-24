@@ -20,7 +20,7 @@ const HELP = {
 Utilisation :
   cadenas lock <fichier|dossier>...   chiffre (plusieurs fichiers ou un dossier → archive .zip chiffrée)
   cadenas unlock <fichier>            déchiffre un fichier .cadenas ou .age
-  cadenas verify <fichier>            vérifie le fichier et le mot de passe, sans rien écrire
+  cadenas verify <fichier>...         vérifie les fichiers et le mot de passe, sans rien écrire
   cadenas passphrase                  génère une phrase de passe aléatoire
 
   « - » désigne l'entrée standard (fichier) ou la sortie standard (-o -).
@@ -56,7 +56,7 @@ Documentation : https://docs.getcadenas.com/`,
 Usage:
   cadenas lock <file|folder>...       encrypt (several files or a folder → encrypted .zip archive)
   cadenas unlock <file>               decrypt a .cadenas or .age file
-  cadenas verify <file>               check the file and the password, without writing anything
+  cadenas verify <file>...            check the files and the password, without writing anything
   cadenas passphrase                  generate a random passphrase
 
   "-" means standard input (file) or standard output (-o -).
@@ -118,6 +118,9 @@ export const MESSAGES = {
     'done.encryptedMany': '✔ {count} fichiers chiffrés : {path}',
     'done.decrypted': '✔ Fichier déchiffré : {path}',
     'done.verified': '✔ Fichier intact et mot de passe correct (format {format}, {size} une fois déchiffré).',
+    'verify.intact': '✔ {path} : intact (format {format}, {size})',
+    'verify.failed': '✖ {path} : {message}',
+    'verify.summary': 'Fichiers intacts : {intact} sur {count}.',
     skipped: 'Ignoré (lien ou fichier spécial) : {path}',
     cancelled: 'Annulé.',
     'error.prefix': 'Erreur : {message}',
@@ -172,6 +175,9 @@ export const MESSAGES = {
     'done.encryptedMany': '✔ {count} files encrypted: {path}',
     'done.decrypted': '✔ File decrypted: {path}',
     'done.verified': '✔ File intact and password correct ({format} format, {size} once decrypted).',
+    'verify.intact': '✔ {path}: intact ({format} format, {size})',
+    'verify.failed': '✖ {path}: {message}',
+    'verify.summary': 'Intact files: {intact} of {count}.',
     skipped: 'Skipped (link or special file): {path}',
     cancelled: 'Cancelled.',
     'error.prefix': 'Error: {message}',

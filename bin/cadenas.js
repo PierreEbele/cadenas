@@ -88,9 +88,9 @@ async function main() {
   if (options['hide-name'] && inputs.includes(STDIO)) {
     throw new UsageError(t('usage.hideNameStdin'));
   }
-  if (command === 'unlock' || command === 'verify') {
-    if (options.age) throw new UsageError(t('usage.ageLockOnly'));
-    if (inputs.length > 1) throw new UsageError(t('usage.oneFile', { command: commandName }));
+  if (command !== 'lock' && options.age) throw new UsageError(t('usage.ageLockOnly'));
+  if (command === 'unlock' && inputs.length > 1) {
+    throw new UsageError(t('usage.oneFile', { command: commandName }));
   }
   if (command === 'verify' && (options.output !== undefined || options.force)) {
     throw new UsageError(t('usage.verifyWrites'));
@@ -98,7 +98,8 @@ async function main() {
 
   if (command === 'lock') await lock(inputs, options);
   else if (command === 'unlock') await unlock(inputs[0], options);
-  else await verify(inputs[0], options);
+  else if (inputs.length === 1) await verify(inputs[0], options);
+  else await verifyMany(inputs, options);
 }
 
 // ---------------------------------------------------------------------------
@@ -161,13 +162,43 @@ async function unlock(input, options) {
 async function verify(input, options) {
   const source = await openEncrypted(input);
   const password = await readPassword(options, { confirm: false, stdinIsData: source.fromStdin });
+  stderr.write(`${t('done.verified', await checkContent(source, password))}\n`);
+}
+
+/**
+ * Vérifie plusieurs fichiers avec le même mot de passe, une ligne par fichier.
+ * Un fichier en erreur n'arrête pas les suivants ; code de sortie 0 seulement
+ * si tous sont intacts.
+ */
+async function verifyMany(inputs, options) {
+  const password = await readPassword(options, { confirm: false, stdinIsData: false });
+  let intact = 0;
+  for (const input of inputs) {
+    const path = printableName(input);
+    try {
+      const result = await checkContent(await openEncrypted(input), password);
+      stderr.write(`${t('verify.intact', { path, ...result })}\n`);
+      intact++;
+    } catch (err) {
+      stderr.write(`${t('verify.failed', { path, message: errorMessage(err) })}\n`);
+    }
+  }
+  stderr.write(`${t('verify.summary', { intact, count: inputs.length })}\n`);
+  if (intact < inputs.length) process.exitCode = 1;
+}
+
+/** Déchiffre une source jusqu'au bout sans rien garder du contenu. */
+async function checkContent(source, password) {
   const progress = new Progress(t('progress.verify'), source.size);
   progress.phase(t('progress.key'));
-  const { format, stream } = await decrypt(progress.count(source.stream()), password);
-  let size = 0;
-  for await (const chunk of stream) size += chunk.length;
-  progress.done();
-  stderr.write(`${t('done.verified', { format, size: formatSize(size) })}\n`);
+  try {
+    const { format, stream } = await decrypt(progress.count(source.stream()), password);
+    let size = 0;
+    for await (const chunk of stream) size += chunk.length;
+    return { format, size: formatSize(size) };
+  } finally {
+    progress.done();
+  }
 }
 
 // ---------------------------------------------------------------------------

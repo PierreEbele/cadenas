@@ -61,7 +61,7 @@ cadenas passphrase                   # → random 6-word passphrase
 |---|---|
 | `lock <file\|folder>…` | encrypt; several files or a folder give an encrypted `.zip` archive |
 | `unlock <file>` | decrypt a `.cadenas` or `.age` file (format detected automatically) |
-| `verify <file>` | check the file and the password without writing anything |
+| `verify <file>…` | check the files and the password without writing anything |
 | `passphrase` | generate a random passphrase |
 
 A decrypted `.zip` archive opens with any tool.
@@ -107,7 +107,13 @@ cadenas unlock project.tar.cadenas -o - --password-file ~/.secret | tar x
 
 # Check a backup without writing it to disk
 cadenas verify project.tar.cadenas --password-file ~/.secret && echo intact
+
+# Check a whole folder of backups: one line per file
+cadenas verify backups/*.cadenas --password-file ~/.secret
 ```
+
+With several files, `verify` uses the same password for all of them, goes on
+after an error, and exits with `0` only if every file is intact.
 
 Guaranteed behavior:
 

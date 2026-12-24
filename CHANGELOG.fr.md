@@ -9,6 +9,14 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+## [1.8.0] - 2026-12-24
+
+Chiffrer un texte à coller dans une messagerie, déchiffrer plusieurs fichiers
+d'un coup, changer le mot de passe d'un fichier. Le site est aussi en espagnol
+et en allemand, et les phrases de passe générées sont plus longues. Le format
+des fichiers ne change pas : les fichiers chiffrés avec les versions
+précédentes s'ouvrent toujours, et inversement.
+
 ### Ajouté
 
 - `cadenas rekey` change le mot de passe d'un fichier chiffré, sans écrire son
@@ -31,12 +39,19 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 - Les phrases de passe générées ont 6 mots au lieu de 5 : plus de 77 bits
   d'entropie. `cadenas passphrase --words 5` en donne toujours 5.
+- Dépendances mises à jour.
 
 ### Corrigé
 
 - Site : l'indicateur de solidité ne note plus « Excellent » un nom et une
   date (`Jean-Dupont-1985`, `marseille-2024!`). Il compte désormais les mots,
   les nombres et les répétitions comme un attaquant les essaierait.
+
+### Sécurité
+
+- Ligne de commande : les caractères de contrôle des noms de fichiers affichés
+  sont remplacés par `?`. Un nom piégé ne peut plus envoyer de séquence
+  d'échappement au terminal.
 
 ### Documentation
 
@@ -398,7 +413,8 @@ En résumé :
 
 - Initialisation du projet : `package.json`, licence MIT, README, `.editorconfig`, `.gitignore`.
 
-[Non publié]: https://github.com/PierreEbele/cadenas/compare/v1.7.1...HEAD
+[Non publié]: https://github.com/PierreEbele/cadenas/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/PierreEbele/cadenas/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/PierreEbele/cadenas/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/PierreEbele/cadenas/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/PierreEbele/cadenas/compare/v1.5.0...v1.6.0

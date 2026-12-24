@@ -8,18 +8,18 @@ _cadenas() {
 
   for ((i = 1; i < COMP_CWORD; i++)); do
     case ${COMP_WORDS[i]} in
-      lock | encrypt | unlock | decrypt | verify | passphrase) command=${COMP_WORDS[i]}; break ;;
+      lock | encrypt | unlock | decrypt | verify | rekey | passphrase) command=${COMP_WORDS[i]}; break ;;
     esac
   done
 
   case $prev in
-    -o | --output | --password-file) _cadenas_files ''; return ;;
+    -o | --output | --password-file | --new-password-file) _cadenas_files ''; return ;;
     --lang) COMPREPLY=($(compgen -W 'fr en' -- "$cur")); return ;;
     -w | --words) return ;;
   esac
 
   if [[ -z $command && $cur != -* ]]; then
-    COMPREPLY=($(compgen -W 'lock unlock verify passphrase' -- "$cur"))
+    COMPREPLY=($(compgen -W 'lock unlock verify rekey passphrase' -- "$cur"))
     return
   fi
 
@@ -28,6 +28,7 @@ _cadenas() {
       lock | encrypt) options='--output --force --age --hide-name --password-file --password-stdin --help' ;;
       unlock | decrypt) options='--output --force --password-file --password-stdin --help' ;;
       verify) options='--password-file --password-stdin --help' ;;
+      rekey) options='--password-file --password-stdin --new-password-file --help' ;;
       passphrase) options='--words --lang --help' ;;
       *) options='--help --version' ;;
     esac
@@ -37,7 +38,7 @@ _cadenas() {
 
   case $command in
     lock | encrypt) _cadenas_files '' ;;
-    unlock | decrypt | verify) _cadenas_files encrypted ;;
+    unlock | decrypt | verify | rekey) _cadenas_files encrypted ;;
   esac
 }
 

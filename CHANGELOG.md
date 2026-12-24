@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `cadenas rekey` changes the password of an encrypted file, without writing
+  its content unencrypted to disk.
 - `cadenas unlock` accepts several files: the password is asked once, and a
   file that fails does not stop the others.
 - `cadenas verify` accepts several files: the password is asked once, each

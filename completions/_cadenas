@@ -7,6 +7,7 @@ _cadenas() {
     'lock:encrypt a file, several files or a folder'
     'unlock:decrypt .cadenas or .age files'
     'verify:check a file and its password'
+    'rekey:change the password of a file'
     'passphrase:generate a random passphrase'
   )
   password=(
@@ -36,6 +37,11 @@ _cadenas() {
       ;;
     unlock | decrypt) _arguments $output $password '*:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
     verify) _arguments $password '*:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
+    rekey)
+      _arguments $password \
+        '--new-password-file[read the new password from a file]:file:_files' \
+        '1:encrypted file:_files -g "*.(cadenas|age)(-.)"'
+      ;;
     passphrase)
       _arguments \
         '(-w --words)'{-w,--words}'[number of words]:number:' \

@@ -63,6 +63,7 @@ cadenas passphrase                    # → phrase de passe aléatoire de 6 mots
 | `lock <fichier\|dossier>…` | chiffre ; plusieurs fichiers ou un dossier donnent une archive `.zip` chiffrée |
 | `unlock <fichier>…` | déchiffre des fichiers `.cadenas` ou `.age` (format détecté automatiquement), chacun à côté de l'original |
 | `verify <fichier>…` | vérifie les fichiers et le mot de passe sans rien écrire |
+| `rekey <fichier>` | change le mot de passe d'un fichier chiffré, sur place |
 | `passphrase` | génère une phrase de passe aléatoire |
 
 Une archive `.zip` déchiffrée s'ouvre avec n'importe quel outil.
@@ -77,6 +78,7 @@ Une archive `.zip` déchiffrée s'ouvre avec n'importe quel outil.
 | `--hide-name` | masque le nom : le ou les fichiers sont rangés dans une archive `.zip`, le résultat s'appelle `cadenas-AAAA-MM-JJ.zip.cadenas` (avec `lock`) |
 | `--password-file <fichier>` | lit le mot de passe dans un fichier (première ligne) |
 | `--password-stdin` | lit le mot de passe sur l'entrée standard |
+| `--new-password-file <fichier>` | lit le nouveau mot de passe dans un fichier (avec `rekey`) |
 | `-h, --help` / `-v, --version` | aide / version |
 
 Options de `passphrase` :
@@ -95,6 +97,15 @@ l'entrée standard.
 Ne passez jamais le mot de passe en argument : il resterait dans
 l'historique du shell. Pour les scripts, utilisez `--password-file` ou
 `--password-stdin`.
+
+## Changer un mot de passe
+
+`cadenas rekey rapport.pdf.cadenas` demande le mot de passe actuel, puis deux
+fois le nouveau. Le contenu n'est jamais écrit en clair sur le disque, et le
+fichier d'origine n'est remplacé qu'une fois le nouveau complet.
+
+Les copies déjà envoyées ou sauvegardées s'ouvrent toujours avec l'ancien mot
+de passe : s'il a fuité, le changer ne les protège pas.
 
 ## Scripts et sauvegardes
 

@@ -21,6 +21,7 @@ Utilisation :
   cadenas lock <fichier|dossier>...   chiffre (plusieurs fichiers ou un dossier → archive .zip chiffrée)
   cadenas unlock <fichier>...         déchiffre des fichiers .cadenas ou .age
   cadenas verify <fichier>...         vérifie les fichiers et le mot de passe, sans rien écrire
+  cadenas rekey <fichier>             change le mot de passe d'un fichier chiffré
   cadenas passphrase                  génère une phrase de passe aléatoire
 
   « - » désigne l'entrée standard (fichier) ou la sortie standard (-o -).
@@ -33,6 +34,7 @@ Options :
                             résultat nommé cadenas-AAAA-MM-JJ.zip.cadenas
       --password-file <f>   lit le mot de passe dans un fichier (première ligne)
       --password-stdin      lit le mot de passe sur l'entrée standard
+      --new-password-file <f>  avec rekey, lit le nouveau mot de passe dans un fichier
   -h, --help                affiche cette aide
   -v, --version             affiche la version
 
@@ -57,6 +59,7 @@ Usage:
   cadenas lock <file|folder>...       encrypt (several files or a folder → encrypted .zip archive)
   cadenas unlock <file>...            decrypt .cadenas or .age files
   cadenas verify <file>...            check the files and the password, without writing anything
+  cadenas rekey <file>                change the password of an encrypted file
   cadenas passphrase                  generate a random passphrase
 
   "-" means standard input (file) or standard output (-o -).
@@ -69,6 +72,7 @@ Options:
                             result named cadenas-YYYY-MM-DD.zip.cadenas
       --password-file <f>   read the password from a file (first line)
       --password-stdin      read the password from standard input
+      --new-password-file <f>  with rekey, read the new password from a file
   -h, --help                show this help
   -v, --version             show the version
 
@@ -92,7 +96,7 @@ Documentation: https://docs.getcadenas.com/en/`,
 export const MESSAGES = {
   fr: {
     help: HELP.fr,
-    'usage.unknownCommand': 'Commande inconnue : {command}. Utilisez lock, unlock, verify ou passphrase.',
+    'usage.unknownCommand': 'Commande inconnue : {command}. Utilisez lock, unlock, verify, rekey ou passphrase.',
     'usage.noInput': 'Indiquez ce qu’il faut traiter : cadenas {command} <fichier>',
     'usage.stdinCombined': '« - » (entrée standard) ne peut pas être combiné à d’autres fichiers.',
     'usage.passwordSources': 'Choisissez --password-stdin ou --password-file, pas les deux.',
@@ -102,6 +106,8 @@ export const MESSAGES = {
     'usage.ageLockOnly': '--age ne s’utilise qu’avec lock : le format est détecté automatiquement.',
     'usage.outputOneFile': '-o ne s’utilise qu’avec un seul fichier à déchiffrer.',
     'usage.verifyWrites': 'verify n’écrit aucun fichier : -o et -f ne s’utilisent pas avec.',
+    'usage.rekeyInPlace': 'rekey remplace un seul fichier, sur place : ni « - », ni -o, ni -f.',
+    'usage.newPasswordRekeyOnly': '--new-password-file ne s’utilise qu’avec rekey.',
     'usage.passphraseFiles': 'passphrase ne prend pas de fichier.',
     'usage.words': '--words attend un nombre entier entre {min} et {max}.',
     'usage.lang': '--lang attend {languages}.',
@@ -112,11 +118,14 @@ export const MESSAGES = {
     'progress.encrypt': 'Chiffrement',
     'progress.decrypt': 'Déchiffrement',
     'progress.verify': 'Vérification',
+    'progress.rekey': 'Changement du mot de passe',
     'prompt.password': 'Mot de passe : ',
+    'prompt.newPassword': 'Nouveau mot de passe : ',
     'prompt.confirm': 'Confirmez le mot de passe : ',
     'done.encrypted': '✔ Fichier chiffré : {path}',
     'done.encryptedMany': '✔ {count} fichiers chiffrés : {path}',
     'done.decrypted': '✔ Fichier déchiffré : {path}',
+    'done.rekeyed': '✔ Mot de passe changé : {path}. Les anciennes copies s’ouvrent toujours avec l’ancien.',
     'done.verified': '✔ Fichier intact et mot de passe correct (format {format}, {size} une fois déchiffré).',
     'verify.intact': '✔ {path} : intact (format {format}, {size})',
     'verify.summary': 'Fichiers intacts : {done} sur {count}.',
@@ -150,7 +159,7 @@ export const MESSAGES = {
   },
   en: {
     help: HELP.en,
-    'usage.unknownCommand': 'Unknown command: {command}. Use lock, unlock, verify or passphrase.',
+    'usage.unknownCommand': 'Unknown command: {command}. Use lock, unlock, verify, rekey or passphrase.',
     'usage.noInput': 'Say what to process: cadenas {command} <file>',
     'usage.stdinCombined': '"-" (standard input) cannot be combined with other files.',
     'usage.passwordSources': 'Choose --password-stdin or --password-file, not both.',
@@ -160,6 +169,8 @@ export const MESSAGES = {
     'usage.ageLockOnly': '--age only works with lock: the format is detected automatically.',
     'usage.outputOneFile': '-o can only be used with a single file to decrypt.',
     'usage.verifyWrites': 'verify writes no file: -o and -f cannot be used with it.',
+    'usage.rekeyInPlace': 'rekey replaces a single file, in place: no “-”, -o or -f.',
+    'usage.newPasswordRekeyOnly': '--new-password-file can only be used with rekey.',
     'usage.passphraseFiles': 'passphrase takes no file.',
     'usage.words': '--words expects a whole number between {min} and {max}.',
     'usage.lang': '--lang expects {languages}.',
@@ -170,11 +181,14 @@ export const MESSAGES = {
     'progress.encrypt': 'Encrypting',
     'progress.decrypt': 'Decrypting',
     'progress.verify': 'Verifying',
+    'progress.rekey': 'Changing the password',
     'prompt.password': 'Password: ',
+    'prompt.newPassword': 'New password: ',
     'prompt.confirm': 'Confirm the password: ',
     'done.encrypted': '✔ File encrypted: {path}',
     'done.encryptedMany': '✔ {count} files encrypted: {path}',
     'done.decrypted': '✔ File decrypted: {path}',
+    'done.rekeyed': '✔ Password changed: {path}. Older copies still open with the old one.',
     'done.verified': '✔ File intact and password correct ({format} format, {size} once decrypted).',
     'verify.intact': '✔ {path}: intact ({format} format, {size})',
     'verify.summary': 'Intact files: {done} of {count}.',

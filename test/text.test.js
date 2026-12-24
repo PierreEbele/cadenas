@@ -33,7 +33,7 @@ test('un message abîmé par une messagerie est remis en forme', async () => {
 
 test('texte sans message entier : null', async () => {
   const message = await seal('x');
-  for (const text of ['', 'bonjour', message.slice(0, -40), message.replace(/^.*\n/, ''), message.replace('\n', '\n<b>')]) {
+  for (const text of ['', 'bonjour', message.slice(0, -40), message.replace(/^.*\n/, ''), `${message.slice(0, 60)}<b>${message.slice(60)}`]) {
     assert.equal(extractMessage(text), null);
   }
 });

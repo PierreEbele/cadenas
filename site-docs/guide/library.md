@@ -26,6 +26,8 @@ Les données circulent en flux, par blocs de 64 Kio : un gros fichier n'a pas
 besoin de tenir en mémoire si vous branchez directement un flux de lecture et
 un flux d'écriture.
 
+Les types TypeScript sont inclus.
+
 ## Erreurs
 
 Les erreurs sont des `CadenasError` avec un `code` stable, à tester plutôt

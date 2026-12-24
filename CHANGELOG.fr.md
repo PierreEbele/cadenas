@@ -14,6 +14,7 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 - `cadenas verify` accepte plusieurs fichiers : le mot de passe est demandé une
   seule fois, chaque fichier a sa ligne, et le code de sortie ne vaut 0 que si
   tous sont intacts (#22).
+- Bibliothèque JavaScript : types TypeScript.
 - Complétion du terminal pour bash, zsh et fish, dans `completions/` (#21).
 
 ### Modifié

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - `cadenas verify` accepts several files: the password is asked once, each
   file gets its own line, and the exit code is 0 only if all are intact (#22).
+- JavaScript library: TypeScript types.
 - Shell completion for bash, zsh and fish, in `completions/` (#21).
 
 ### Changed

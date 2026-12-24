@@ -38,7 +38,11 @@
   "bin": {
     "cadenas": "bin/cadenas.js"
   },
-  "exports": "./src/core.js",
+  "types": "./src/core.d.ts",
+  "exports": {
+    "types": "./src/core.d.ts",
+    "default": "./src/core.js"
+  },
   "files": [
     "bin/",
     "src/",

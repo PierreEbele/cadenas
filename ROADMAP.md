@@ -35,6 +35,10 @@ These choices follow from the [project principles](CONTRIBUTING.md#project-princ
 - **No public-key encryption**: for that, use
   [age](https://age-encryption.org) directly. cadenas remains focused
   on passwords.
+- **No Android share target** ("Share to cadenas"): if the service worker were
+  missing, the browser would send the unencrypted file to the web host.
+- **No self-decrypting HTML files**: they would teach people to type their
+  password into a page received by email.
 - **No password recovery**, as a matter of principle.
 - **No new cryptographic primitive or additional homegrown format**: a
   possible version 2 of the format would only assemble proven

@@ -26,6 +26,9 @@ Les données circulent en flux, par blocs de 64 Kio : un gros fichier n'a pas
 besoin de tenir en mémoire si vous branchez directement un flux de lecture et
 un flux d'écriture.
 
+Avec `{ format: 'age', armor: true }`, le résultat est du texte, à copier-coller.
+Il est gardé entier en mémoire : à réserver aux petits contenus.
+
 Les types TypeScript sont inclus.
 
 ## Erreurs

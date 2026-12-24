@@ -24,6 +24,7 @@ export { archiveSize, createArchive, prepareEntries } from './archive.js';
  * @param {string} password
  * @param {object} [options]
  * @param {'cadenas' | 'age'} [options.format='cadenas']
+ * @param {boolean} [options.armor] format age seulement : résultat en texte
  * @returns {Promise<ReadableStream<Uint8Array>>}
  */
 export async function encrypt(input, password, { format = 'cadenas', ...options } = {}) {

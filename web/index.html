@@ -61,7 +61,16 @@
           <p class="alt-pick" id="alt-pick">
             <input type="file" id="folder" class="visually-hidden" webkitdirectory multiple tabindex="-1" aria-hidden="true" />
             <button type="button" class="text-button" id="pick-folder" data-i18n="drop.folder">Choisir un dossier entier</button>
+            <button type="button" class="text-button" id="write-text" data-i18n="text.open">Écrire un texte</button>
           </p>
+          <!-- Ou un texte, chiffré en un message à copier-coller -->
+          <div class="field text-field" id="text-field" hidden>
+            <div class="field-head">
+              <label for="text" id="text-label" data-i18n="text.label">Texte à chiffrer</label>
+              <button type="button" class="text-button" id="leave-text" data-i18n="text.leave">Choisir un fichier</button>
+            </div>
+            <textarea id="text" rows="5" autocomplete="off" spellcheck="false"></textarea>
+          </div>
           <!-- Déchiffrer un fichier reçu : la même page, en version réduite (#dechiffrer) -->
           <p class="view-switch" id="view-switch">
             <span id="view-switch-text" data-i18n="switch.toDecryptText">Vous avez reçu un fichier chiffré ?</span>
@@ -151,11 +160,13 @@
           <p class="status-title" id="result-title"></p>
           <p class="status-detail" id="result-detail"></p>
           <p class="status-detail" id="result-hint" hidden></p>
+          <textarea id="result-text" rows="7" readonly spellcheck="false" aria-labelledby="result-title" hidden></textarea>
           <div class="share" id="share" hidden>
             <p><span data-i18n="result.share">Pour l’ouvrir, votre destinataire va sur</span> <a id="share-link" target="_blank" rel="noopener noreferrer"></a></p>
-            <p data-i18n="result.sharePassword">Envoyez-lui le mot de passe par un autre moyen que le fichier.</p>
+            <p id="share-password" data-i18n="result.sharePassword">Envoyez-lui le mot de passe par un autre moyen que le fichier.</p>
           </div>
           <a class="primary" id="download" download></a>
+          <button type="button" class="primary" id="copy-result" hidden></button>
           <button type="button" class="secondary" id="restart" data-i18n="result.restart">Traiter un autre fichier</button>
         </section>
 

@@ -4,6 +4,7 @@
  *
  * Message reçu :
  *   { mode: 'encrypt' | 'decrypt', password, format,
+ *     armor?: boolean,           // format age : résultat en texte, à copier-coller
  *     files: [{ file, path }],   // un seul fichier, ou plusieurs à archiver
  *     archive: boolean,          // regrouper les fichiers dans un .zip, avant
  *                                // chiffrement ou après déchiffrement
@@ -34,7 +35,7 @@ self.onmessage = async ({ data: job }) => {
       const source = openInput(job);
       size = source.size;
       const input = withProgress(source.stream, size);
-      if (job.mode === 'encrypt') output = await encrypt(input, job.password, { format });
+      if (job.mode === 'encrypt') output = await encrypt(input, job.password, { format, armor: job.armor });
       else ({ stream: output, format } = await decrypt(input, job.password));
     }
 

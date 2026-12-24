@@ -25,6 +25,8 @@ export class CadenasError extends Error {
 export interface EncryptOptions {
   /** « cadenas » par défaut. */
   format?: Format;
+  /** Format age seulement : résultat en texte, à copier-coller (petits contenus). */
+  armor?: boolean;
 }
 
 /** Chiffre un flux ; se résout une fois la clé dérivée. */

@@ -5,7 +5,7 @@
  * publique sont détectés et refusés avec un message clair.
  */
 import { Decrypter, Encrypter, armor } from 'age-encryption';
-import { ByteQueue, streamFromBytes } from './bytes.js';
+import { ByteQueue, readAll, streamFromBytes } from './bytes.js';
 import { isAgeArmored } from './detect.js';
 import { CadenasError } from './errors.js';
 
@@ -160,6 +160,8 @@ function checkPassword(password) {
  * @param {string} password
  * @param {object} [options]
  * @param {number} [options.workFactor] log2 du coût scrypt (18 par défaut)
+ * @param {boolean} [options.armor] résultat en texte (« armure » age), à
+ *   copier-coller ; gardé entier en mémoire, donc pour de petits contenus
  * @returns {Promise<ReadableStream<Uint8Array>>}
  */
 export async function encrypt(input, password, options = {}) {
@@ -172,7 +174,9 @@ export async function encrypt(input, password, options = {}) {
     }
     encrypter.setScryptWorkFactor(options.workFactor);
   }
-  return encrypter.encrypt(input);
+  const stream = await encrypter.encrypt(input);
+  if (!options.armor) return stream;
+  return streamFromBytes(new TextEncoder().encode(armor.encode(await readAll(stream))));
 }
 
 /**

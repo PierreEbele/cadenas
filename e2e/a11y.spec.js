@@ -30,6 +30,15 @@ test('accessibilité : chaque étape passe l’audit axe', async ({ page }) => {
   expect(await audit(page), 'résultat').toEqual([]);
 });
 
+test('accessibilité : texte à chiffrer, puis message obtenu', async ({ page }) => {
+  await page.locator('#write-text').click();
+  expect(await audit(page), 'saisie').toEqual([]);
+  await page.locator('#text').fill('code : 4711');
+  await submit(page, 'secret');
+  await expect(page.locator('#result-text')).toBeVisible({ timeout: 60_000 });
+  expect(await audit(page), 'message chiffré').toEqual([]);
+});
+
 test('accessibilité : mode sombre', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await chooseFiles(page, [{ name: 'a.txt', content: 'a' }]);

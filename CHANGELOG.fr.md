@@ -20,6 +20,8 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
   tous sont intacts (#22).
 - Bibliothèque JavaScript : types TypeScript.
 - Complétion du terminal pour bash, zsh et fish, dans `completions/` (#21).
+- Site : chiffrer un texte en un message à copier-coller, au format age.
+  Bibliothèque : option `armor` de `encrypt()`.
 - Site : déchiffrer plusieurs fichiers d'un coup, avec le même mot de passe,
   dans une archive `.zip`.
 - Site : traductions en espagnol et en allemand, et une liste des langues en

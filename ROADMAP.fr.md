@@ -35,6 +35,10 @@ Ces choix découlent des [principes du projet](CONTRIBUTING.fr.md#principes-du-p
 - **Pas de chiffrement par clé publique** : pour cela, utilisez
   [age](https://age-encryption.org) directement. cadenas reste centré sur
   le mot de passe.
+- **Pas de « Partager vers cadenas » sur Android** : si le service worker
+  manquait, le navigateur enverrait le fichier en clair à l'hébergeur du site.
+- **Pas de fichier HTML qui se déchiffre tout seul** : il habituerait à taper
+  son mot de passe dans une page reçue par e-mail.
 - **Pas de récupération de mot de passe**, par principe.
 - **Pas de nouvelle primitive cryptographique ni de format maison
   supplémentaire** : une éventuelle version 2 du format ne ferait

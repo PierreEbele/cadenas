@@ -29,6 +29,17 @@ only one thing: open encrypted files. It is the address to give your
 recipient (see [Send an encrypted file](./sharing)).
 :::
 
+## Encrypt a text
+
+For a code, a login or a note, there is no need to create a file: click **Write
+a text**. cadenas gives you a block of encrypted text to paste into an email or
+a chat.
+
+To open it, your recipient goes to
+[getcadenas.com/#decrypt](https://getcadenas.com/#decrypt), clicks **Paste an
+encrypted message** and types the password. The message is in the age format:
+saved to a file, it also opens with `cadenas unlock` or `age -d`.
+
 ## Offline and installation
 
 After a first visit, **the website works offline**. It can also be installed

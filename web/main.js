@@ -98,7 +98,7 @@ const state = {
   downloadUrl: null,
   downloaded: false,
   result: null, // { encrypting, name, size } du dernier résultat affiché
-  error: null, // { key, params } de l'erreur affichée, pour la retraduire
+  error: null, // { key, params, file } de l'erreur affichée, pour la retraduire
   copyKey: 'generated.copy',
 };
 
@@ -166,12 +166,12 @@ function render() {
   ui.copy.textContent = t(state.copyKey);
   if (state.items.length > 0) renderFile();
   if (state.result) renderResult();
-  if (state.error) ui.error.textContent = t(state.error.key, state.error.params);
+  if (state.error) renderError();
 }
 
 // ---------------------------------------------------------------------------
 // Chiffrer ou déchiffrer : la version « déchiffrer » ne montre que ce qui sert
-// à ouvrir un fichier reçu (un seul fichier, pas de dossier).
+// à ouvrir des fichiers reçus (pas de dossier).
 
 /** Choisit les textes selon la vue ; appliqués ensuite par applyTranslations(). */
 function renderView() {
@@ -183,7 +183,6 @@ function renderView() {
   ui.viewSwitchButton.dataset.i18n = decrypt ? 'switch.toEncrypt' : 'switch.toDecrypt';
   ui.restart.dataset.i18n = decrypt ? 'result.restartDecrypt' : 'result.restart';
   ui.pickFolder.hidden = decrypt;
-  ui.fileInput.multiple = !decrypt;
 }
 
 function setView(view) {
@@ -240,11 +239,9 @@ async function selectItems({ items, folder }) {
   if (items.length === 0) return showError('error.emptySelection');
 
   const archive = items.length > 1 || folder !== null;
-  // Plusieurs fichiers chiffrés déposés ensemble : on ne les archive pas.
+  // Plusieurs fichiers chiffrés déposés ensemble : on les déchiffre tous.
   const encryptedExts = Object.values(EXTENSIONS);
-  if (archive && items.every(({ file }) => encryptedExts.some((ext) => file.name.toLowerCase().endsWith(ext)))) {
-    return showError('error.multipleEncrypted');
-  }
+  const allEncrypted = archive && items.every(({ file }) => encryptedExts.some((ext) => file.name.toLowerCase().endsWith(ext)));
 
   let sourceFormat = null;
   if (!archive) {
@@ -255,9 +252,9 @@ async function selectItems({ items, folder }) {
     const ext = encryptedExts.find((e) => file.name.toLowerCase().endsWith(e));
     if (!sourceFormat && ext) return showError('error.damagedEncrypted', { ext });
   }
-  if (state.view === 'decrypt' && !sourceFormat) return showError('error.notEncrypted');
+  if (state.view === 'decrypt' && !sourceFormat && !allEncrypted) return showError('error.notEncrypted');
   Object.assign(state, { items, folder, archive, file: archive ? null : items[0].file, sourceFormat });
-  state.mode = state.sourceFormat ? 'decrypt' : 'encrypt';
+  state.mode = sourceFormat || allEncrypted ? 'decrypt' : 'encrypt';
   ui.password.value = '';
   ui.confirm.value = '';
   ui.generated.hidden = true;
@@ -281,7 +278,7 @@ function renderFile() {
   if (archive) {
     ui.fileName.textContent = archiveName(folder);
     ui.fileBadge.textContent = 'zip';
-    ui.fileInfo.textContent = t('file.willArchive', { count: items.length, size });
+    ui.fileInfo.textContent = t(encrypting ? 'file.willArchive' : 'file.willDecryptMany', { count: items.length, size });
   } else {
     ui.fileName.textContent = file.name;
     ui.fileBadge.textContent = encrypting ? extensionOf(file.name) : '🔒';
@@ -388,7 +385,7 @@ ui.form.addEventListener('submit', async (event) => {
   const hideName = encrypting && ui.hideName.checked;
   const archive = state.archive || hideName;
   const sourceName = archive ? archiveName(hideName ? null : state.folder) : state.file.name;
-  const outputName = encrypting ? encryptedName(sourceName, format) : decryptedName(sourceName);
+  const outputName = encrypting ? encryptedName(sourceName, format) : state.archive ? sourceName : decryptedName(sourceName);
 
   // Gros volume : on demande où enregistrer avant de commencer (le dialogue
   // doit s'ouvrir tant que le clic de l'utilisateur est « récent »).
@@ -505,7 +502,7 @@ function run(job, outputName, stream = null) {
         break;
       case 'error':
         stopWorker();
-        showFailure(data.code);
+        showFailure(data.code, data.file);
         break;
     }
   };
@@ -532,7 +529,7 @@ function showResult(job, name, { blob, saved, size }) {
   // Déjà sur le disque : rien à télécharger, rien à perdre en quittant la page.
   state.downloadUrl = saved ? null : URL.createObjectURL(blob);
   state.downloaded = Boolean(saved);
-  state.result = { encrypting, name, size, saved: Boolean(saved) };
+  state.result = { encrypting, name, size, saved: Boolean(saved), count: encrypting || !job.archive ? 1 : job.files.length };
 
   ui.progress.hidden = true;
   ui.result.hidden = false;
@@ -551,8 +548,8 @@ function showResult(job, name, { blob, saved, size }) {
 }
 
 function renderResult() {
-  const { encrypting, name, size, saved } = state.result;
-  ui.resultTitle.textContent = t(encrypting ? 'result.encrypted' : 'result.decrypted');
+  const { encrypting, name, size, saved, count } = state.result;
+  ui.resultTitle.textContent = encrypting ? t('result.encrypted') : t(count > 1 ? 'result.decryptedMany' : 'result.decrypted', { count });
   ui.resultDetail.textContent = saved
     ? t('result.saved', { name, size: formatSize(size) })
     : `${name} · ${formatSize(size)}`;
@@ -566,10 +563,11 @@ function renderResult() {
   ui.shareLink.textContent = shareUrl.replace(/^https?:\/\//, '');
 }
 
-function showFailure(code) {
+/** `file` : le fichier en cause, quand il y en a plusieurs. */
+function showFailure(code, file) {
   ui.progress.hidden = true;
   ui.form.hidden = false;
-  showError(`error.${code}`);
+  showError(`error.${code}`, {}, file);
   if (code === 'WRONG_PASSWORD') {
     ui.password.setAttribute('aria-invalid', 'true');
     ui.password.select();
@@ -662,10 +660,16 @@ if ('launchQueue' in window) {
 // ---------------------------------------------------------------------------
 // Utilitaires
 
-function showError(key, params) {
-  state.error = { key, params };
-  ui.error.textContent = t(key, params);
+function showError(key, params, file) {
+  state.error = { key, params, file };
+  renderError();
   ui.error.hidden = false;
+}
+
+function renderError() {
+  const { key, params, file } = state.error;
+  const message = t(key, params);
+  ui.error.textContent = file ? t('error.inFile', { file, message }) : message;
 }
 
 function hideError() {

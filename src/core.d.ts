@@ -59,15 +59,15 @@ export function archiveName(folder?: string | null, date?: Date): string;
 export interface ArchiveEntry {
   /** Chemin relatif dans l'archive. */
   path: string;
-  /** Taille en octets. */
-  size: number;
+  /** Taille en octets ; nécessaire seulement pour archiveSize(). */
+  size?: number;
   lastModified?: Date;
   /** Appelé seulement au moment d'écrire ce fichier. */
-  open: () => ReadableStream<Uint8Array>;
+  open: () => ReadableStream<Uint8Array> | Promise<ReadableStream<Uint8Array>>;
 }
 
 /** Nettoie les chemins et les rend uniques. */
 export function prepareEntries<T extends ArchiveEntry>(entries: T[]): T[];
-export function archiveSize(entries: Pick<ArchiveEntry, 'path' | 'size'>[]): number;
+export function archiveSize(entries: { path: string; size: number }[]): number;
 /** Archive .zip en flux ; entrées déjà passées par prepareEntries(). */
 export function createArchive(entries: ArchiveEntry[]): ReadableStream<Uint8Array>;

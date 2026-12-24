@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   file gets its own line, and the exit code is 0 only if all are intact (#22).
 - JavaScript library: TypeScript types.
 - Shell completion for bash, zsh and fish, in `completions/` (#21).
+- Website: decrypt several files at once, with the same password, into a `.zip`
+  archive.
 - Website: Spanish and German translations, and a language list at the bottom
   of the page (#20).
 

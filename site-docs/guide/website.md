@@ -17,12 +17,16 @@ Déposez le fichier `.cadenas` ou `.age`, tapez le mot de passe, téléchargez l
 fichier d'origine. cadenas reconnaît tout seul si un fichier est à chiffrer ou
 à déchiffrer.
 
+Vous pouvez aussi déposer plusieurs fichiers chiffrés avec le même mot de passe :
+ils sont déchiffrés d'un coup et réunis dans une archive `.zip`. Si l'un d'eux
+pose problème, cadenas dit lequel.
+
 Si le mot de passe est faux, ou si le fichier a été modifié ou tronqué,
 cadenas le dit et ne produit aucun fichier.
 
 ::: tip Vous avez reçu un fichier chiffré ?
 La page **[getcadenas.com/#dechiffrer](https://getcadenas.com/#dechiffrer)**
-ne fait qu'une chose : ouvrir un fichier chiffré. C'est l'adresse à donner à
+ne fait qu'une chose : ouvrir des fichiers chiffrés. C'est l'adresse à donner à
 votre destinataire (voir [Envoyer un fichier chiffré](./sharing)).
 :::
 

@@ -160,6 +160,7 @@ vérifier qu'un exécutable a bien été construit par ce dépôt :
 ```bash
 cadenas lock rapport.pdf              # → rapport.pdf.cadenas
 cadenas unlock rapport.pdf.cadenas    # → rapport.pdf
+cadenas unlock *.cadenas              # déchiffre plusieurs fichiers, un seul mot de passe demandé
 cadenas verify rapport.pdf.cadenas    # vérifie le fichier et le mot de passe, sans rien écrire
 cadenas verify sauvegardes/*.cadenas  # vérifie plusieurs fichiers, un seul mot de passe demandé
 cadenas lock photos/                  # → photos.zip.cadenas (tout le dossier)

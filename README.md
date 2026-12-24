@@ -159,6 +159,7 @@ built by this repository:
 ```bash
 cadenas lock report.pdf               # → report.pdf.cadenas
 cadenas unlock report.pdf.cadenas     # → report.pdf
+cadenas unlock *.cadenas              # decrypts several files, asks for the password once
 cadenas verify report.pdf.cadenas     # checks the file and password, writes nothing
 cadenas verify backups/*.cadenas      # checks several files, asks for the password once
 cadenas lock photos/                  # → photos.zip.cadenas (the whole folder)

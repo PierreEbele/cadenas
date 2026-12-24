@@ -89,17 +89,16 @@ async function main() {
     throw new UsageError(t('usage.hideNameStdin'));
   }
   if (command !== 'lock' && options.age) throw new UsageError(t('usage.ageLockOnly'));
-  if (command === 'unlock' && inputs.length > 1) {
-    throw new UsageError(t('usage.oneFile', { command: commandName }));
+  if (command === 'unlock' && inputs.length > 1 && options.output !== undefined) {
+    throw new UsageError(t('usage.outputOneFile'));
   }
   if (command === 'verify' && (options.output !== undefined || options.force)) {
     throw new UsageError(t('usage.verifyWrites'));
   }
 
   if (command === 'lock') await lock(inputs, options);
-  else if (command === 'unlock') await unlock(inputs[0], options);
-  else if (inputs.length === 1) await verify(inputs[0], options);
-  else await verifyMany(inputs, options);
+  else if (inputs.length === 1) await (command === 'unlock' ? unlock : verify)(inputs[0], options);
+  else await (command === 'unlock' ? unlockMany : verifyMany)(inputs, options);
 }
 
 // ---------------------------------------------------------------------------
@@ -141,17 +140,44 @@ async function lock(inputs, options) {
 
 async function unlock(input, options) {
   const source = await openEncrypted(input);
-  const { path, fromStdin } = source;
-  const output = resolveOutput(options.output, () => join(dirname(path), decryptedName(basename(path))), fromStdin);
+  const output = resolveOutput(options.output, () => decryptedPath(source.path), source.fromStdin);
   await ensureWritable(output, options.force);
 
-  const password = await readPassword(options, { confirm: false, stdinIsData: fromStdin });
+  const password = await readPassword(options, { confirm: false, stdinIsData: source.fromStdin });
+  await decryptTo(output, source, password, options);
+  if (output !== STDIO) stderr.write(`${t('done.decrypted', { path: displayPath(output) })}\n`);
+}
+
+/**
+ * Déchiffre plusieurs fichiers avec le même mot de passe, chacun à côté de
+ * l'original. Un fichier en erreur n'arrête pas les suivants ; code de sortie
+ * 0 seulement si tous sont déchiffrés.
+ */
+async function unlockMany(inputs, options) {
+  const written = new Set();
+  await forEachFile(inputs, options, 'unlock.summary', async (input, password) => {
+    const source = await openEncrypted(input);
+    const output = decryptedPath(source.path);
+    // a.txt.cadenas et a.txt.age donnent tous deux a.txt : même avec -f, le
+    // second n'écrase pas le résultat du premier.
+    await ensureWritable(output, options.force && !written.has(output));
+    await decryptTo(output, source, password, options);
+    written.add(output);
+    return t('done.decrypted', { path: displayPath(output) });
+  });
+}
+
+const decryptedPath = (path) => join(dirname(path), decryptedName(basename(path)));
+
+async function decryptTo(output, source, password, { force }) {
   const progress = new Progress(t('progress.decrypt'), source.size);
   progress.phase(t('progress.key'));
-  const { stream } = await decrypt(progress.count(source.stream()), password);
-  await writeOutput(stream, output, { force: options.force });
-  progress.done();
-  if (output !== STDIO) stderr.write(`${t('done.decrypted', { path: displayPath(output) })}\n`);
+  try {
+    const { stream } = await decrypt(progress.count(source.stream()), password);
+    await writeOutput(stream, output, { force });
+  } finally {
+    progress.done();
+  }
 }
 
 /**
@@ -171,20 +197,29 @@ async function verify(input, options) {
  * si tous sont intacts.
  */
 async function verifyMany(inputs, options) {
+  await forEachFile(inputs, options, 'verify.summary', async (input, password) => {
+    const result = await checkContent(await openEncrypted(input), password);
+    return t('verify.intact', { path: printableName(input), ...result });
+  });
+}
+
+/**
+ * Demande le mot de passe une fois, puis traite chaque fichier : `action`
+ * renvoie la ligne à afficher. Termine par un bilan (message `summary`).
+ */
+async function forEachFile(inputs, options, summary, action) {
   const password = await readPassword(options, { confirm: false, stdinIsData: false });
-  let intact = 0;
+  let done = 0;
   for (const input of inputs) {
-    const path = printableName(input);
     try {
-      const result = await checkContent(await openEncrypted(input), password);
-      stderr.write(`${t('verify.intact', { path, ...result })}\n`);
-      intact++;
+      stderr.write(`${await action(input, password)}\n`);
+      done++;
     } catch (err) {
-      stderr.write(`${t('verify.failed', { path, message: errorMessage(err) })}\n`);
+      stderr.write(`${t('file.failed', { path: printableName(input), message: errorMessage(err) })}\n`);
     }
   }
-  stderr.write(`${t('verify.summary', { intact, count: inputs.length })}\n`);
-  if (intact < inputs.length) process.exitCode = 1;
+  stderr.write(`${t(summary, { done, count: inputs.length })}\n`);
+  if (done < inputs.length) process.exitCode = 1;
 }
 
 /** Déchiffre une source jusqu'au bout sans rien garder du contenu. */

@@ -44,7 +44,9 @@ téléchargent au fur et à mesure.
 
 ## Langue
 
-Le site est en français ou en anglais, selon la langue du navigateur.
+Le site est en français, en anglais, en espagnol ou en allemand, selon la langue
+du navigateur. La liste en bas de page permet d'en changer. En espagnol et en
+allemand, les phrases de passe générées utilisent des mots anglais.
 
 ## Vérifier que rien n'est envoyé
 

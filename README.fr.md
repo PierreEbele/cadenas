@@ -93,7 +93,8 @@ Version en ligne : **<https://getcadenas.com/>**
 3. Téléchargez le résultat.
 
 cadenas reconnaît tout seul si le fichier est à chiffrer ou à déchiffrer. Le site
-est disponible en français et en anglais, selon la langue du navigateur.
+est disponible en français, en anglais, en espagnol et en allemand, selon la
+langue du navigateur.
 
 Après une première visite, **le site fonctionne hors ligne** et peut s'installer
 comme une application (menu du navigateur → « Installer cadenas » ou « Ajouter à

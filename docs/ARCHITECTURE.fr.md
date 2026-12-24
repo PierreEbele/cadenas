@@ -55,7 +55,7 @@ auditées), `hash-wasm` (Argon2id en WebAssembly), `age-encryption` et
 - `files.js` collecte les fichiers d'un glisser-déposer ou d'un sélecteur,
   dossiers compris.
 - `strength.js` estime la solidité du mot de passe, à titre indicatif.
-- `i18n.js` contient les textes en français et en anglais.
+- `i18n.js` contient les textes en français, anglais, espagnol et allemand.
 - `sw-template.js` est le modèle du service worker, qui met le site en cache
   pour le fonctionnement hors ligne. Sur Firefox et Safari, il sert aussi les
   gros résultats en téléchargement, au fil du chiffrement : le worker lui

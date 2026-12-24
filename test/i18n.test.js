@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MESSAGES } from '../web/i18n.js';
+import { LANGUAGE_NAMES, MESSAGES } from '../web/i18n.js';
 
 const placeholders = (value) =>
   typeof value === 'string' ? [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort() : [];
@@ -11,6 +11,10 @@ test('toutes les langues ont les mêmes clés', () => {
   for (const [lang, messages] of Object.entries(MESSAGES)) {
     assert.deepEqual(Object.keys(messages).sort(), reference, `langue ${lang}`);
   }
+});
+
+test('chaque langue a un nom dans le sélecteur', () => {
+  assert.deepEqual(Object.keys(LANGUAGE_NAMES), Object.keys(MESSAGES));
 });
 
 test('les paramètres {…} sont identiques dans chaque langue', () => {

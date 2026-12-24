@@ -9,6 +9,12 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Corrigé
+
+- Site : l'indicateur de solidité ne note plus « Excellent » un nom et une
+  date (`Jean-Dupont-1985`, `marseille-2024!`). Il compte désormais les mots,
+  les nombres et les répétitions comme un attaquant les essaierait.
+
 ## [1.7.1] - 2026-10-30
 
 Correctifs de sécurité, documentation et adresses sur getcadenas.com, et manifestes winget au schéma 1.28.0.

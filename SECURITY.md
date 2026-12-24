@@ -18,7 +18,7 @@
   can produce and read.
 - **Security depends on the password.** Argon2id strongly slows down
   brute-force attacks, but does not protect a short or common password.
-  Prefer a passphrase of 4 to 5 random words, or at least 12 random
+  Prefer a passphrase of 5 to 6 random words, or at least 12 random
   characters.
 - The file name and its approximate size are not hidden.
 - A forgotten password is permanently lost: there is no way to recover the

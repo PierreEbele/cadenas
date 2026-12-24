@@ -68,7 +68,7 @@ les empreintes publiées).
 |---|---|
 | Économie de mécanisme | Une seule fonction (chiffrer avec un mot de passe), environ 2 300 lignes de code, 5 dépendances d'exécution. |
 | Pas de crypto maison | Uniquement des primitives publiées (Argon2id, HKDF, HMAC-SHA256, XChaCha20-Poly1305), fournies par des bibliothèques auditées ([FORMAT.fr.md](FORMAT.fr.md)). Le format age, largement relu, est proposé en alternative. |
-| Valeurs par défaut sûres | Argon2id à 64 Mio et 3 passes, sel et nonces aléatoires de 128 bits, phrases de passe de 5 mots (plus de 64 bits d'entropie). |
+| Valeurs par défaut sûres | Argon2id à 64 Mio et 3 passes, sel et nonces aléatoires de 128 bits, phrases de passe de 6 mots (plus de 77 bits d'entropie). |
 | Moindre privilège | CSP `default-src 'none'` et `connect-src 'none'` (iframes du site lui-même seulement, pour les téléchargements en flux) ; image Docker non root, en lecture seule, sans capacités ; workflows GitHub en `contents: read` par défaut. |
 | Échec sûr | En cas d'erreur, la CLI ne laisse aucun fichier partiel (écriture dans un fichier temporaire renommé seulement en cas de succès) ; aucun bloc n'est déchiffré si l'en-tête n'est pas authentifié. |
 | Médiation complète | Chaque bloc est authentifié avant d'être rendu, et le dernier bloc est marqué : troncature et réorganisation sont détectées. |
@@ -101,6 +101,31 @@ les empreintes publiées).
   du site, audit d'accessibilité.
 - Couverture des tests d'au moins 80 %, imposée par la CI.
 - ESLint et CodeQL (requêtes `security-extended`) à chaque push.
+
+## Ordinateurs quantiques
+
+Un grand ordinateur quantique menacerait deux choses différemment :
+
+- **La cryptographie à clé publique** (RSA, courbes elliptiques) serait cassée
+  par l'algorithme de Shor. cadenas n'en utilise pas pour chiffrer les
+  fichiers, ni dans le format `.cadenas`, ni dans le format age par mot de
+  passe. Un fichier copié aujourd'hui ne pourra donc pas être ouvert plus tard
+  par ce moyen, et un échange de clés post-quantique comme ML-KEM n'aurait
+  rien à remplacer.
+- **La recherche exhaustive** demanderait moins d'étapes avec l'algorithme de
+  Grover : au mieux la racine carrée du nombre d'essais. Les clés de 256 bits
+  gardent une marge d'environ 128 bits.
+
+Le point faible est le mot de passe. Les 77 bits d'une phrase de 6 mots
+reviendraient en théorie à environ 2³⁸ étapes. Chacune devrait exécuter
+Argon2id, avec ses 64 Mio de mémoire, sur l'ordinateur quantique lui-même, et
+elles s'enchaînent l'une après l'autre : l'algorithme de Grover gagne peu à
+utiliser plusieurs machines. Une phrase plus longue ajoute de la marge à peu de
+frais, 13 bits par mot : `cadenas passphrase --words 8`.
+
+Cela concerne le chiffrement des fichiers. Les signatures des versions
+publiées reposent sur des courbes elliptiques, comme celles de la plupart des
+logiciels aujourd'hui.
 
 ## Limites connues
 

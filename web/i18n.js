@@ -42,7 +42,7 @@ export const MESSAGES = {
     'hideName.label': 'Masquer le nom du fichier',
     'hideName.hint': 'Le nom d’origine est rangé à l’intérieur du fichier chiffré, qui reçoit un nom neutre.',
     hint:
-      'Astuce : une phrase de 4 ou 5 mots est facile à retenir et très solide. Un mot de passe oublié ne peut pas être récupéré.',
+      'Astuce : une phrase de 5 ou 6 mots est facile à retenir et très solide. Un mot de passe oublié ne peut pas être récupéré.',
     'action.encrypt': 'Chiffrer',
     'action.decrypt': 'Déchiffrer',
     'progress.key': 'Préparation de la clé…',
@@ -145,7 +145,7 @@ export const MESSAGES = {
     'format.compatible': 'age compatible',
     'hideName.label': 'Hide the file name',
     'hideName.hint': 'The original name is stored inside the encrypted file, which gets a neutral name.',
-    hint: 'Tip: a phrase of 4 or 5 words is easy to remember and very strong. A forgotten password cannot be recovered.',
+    hint: 'Tip: a phrase of 5 or 6 words is easy to remember and very strong. A forgotten password cannot be recovered.',
     'action.encrypt': 'Encrypt',
     'action.decrypt': 'Decrypt',
     'progress.key': 'Preparing the key…',

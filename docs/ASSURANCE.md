@@ -63,7 +63,7 @@ a modified site (hence the published checksums).
 |---|---|
 | Economy of mechanism | A single function (encrypt with a password), about 2,300 lines of code, 5 runtime dependencies. |
 | No home-made crypto | Only published primitives (Argon2id, HKDF, HMAC-SHA256, XChaCha20-Poly1305), provided by audited libraries ([FORMAT.md](FORMAT.md)). The widely reviewed age format is offered as an alternative. |
-| Secure defaults | Argon2id with 64 MiB and 3 passes, random 128-bit salts and nonces, 5-word passphrases (more than 64 bits of entropy). |
+| Secure defaults | Argon2id with 64 MiB and 3 passes, random 128-bit salts and nonces, 6-word passphrases (more than 77 bits of entropy). |
 | Least privilege | CSP `default-src 'none'` and `connect-src 'none'` (frames only from the site itself, for streamed downloads); non-root, read-only Docker image without capabilities; GitHub workflows with `contents: read` by default. |
 | Fail-safe defaults | On error, the CLI leaves no partial file (it writes to a temporary file renamed only on success); no chunk is decrypted if the header is not authenticated. |
 | Complete mediation | Every chunk is authenticated before it is returned, and the last chunk is marked: truncation and reordering are detected. |
@@ -96,6 +96,29 @@ a modified site (hence the published checksums).
   site, accessibility audit.
 - Test coverage of at least 80 %, enforced by CI.
 - ESLint and CodeQL (`security-extended` queries) on every push.
+
+## Quantum computers
+
+A large quantum computer would threaten two things differently:
+
+- **Public-key cryptography** (RSA, elliptic curves) would be broken by Shor's
+  algorithm. cadenas uses none to encrypt files, in the `.cadenas` format or in
+  the age passphrase format. A file copied today cannot be opened later that
+  way, and a post-quantum key exchange such as ML-KEM would have nothing to
+  replace.
+- **Exhaustive search** would need fewer steps with Grover's algorithm: at best
+  the square root of the number of guesses. The 256-bit keys keep a margin of
+  about 128 bits.
+
+The password is the weak point. The 77 bits of a 6-word passphrase would come
+down to about 2³⁸ steps in theory. Each step would run Argon2id, with its
+64 MiB of memory, on the quantum computer itself, and the steps run one after
+the other: Grover's algorithm gains little from several machines. Longer
+passphrases add a margin at little cost, 13 bits per word:
+`cadenas passphrase --words 8`.
+
+This is about the encryption of files. The signatures of releases rely on
+elliptic curves, like those of most software today.
 
 ## Known limitations
 

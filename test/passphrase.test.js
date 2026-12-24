@@ -24,12 +24,13 @@ describe('listes de mots', () => {
 });
 
 describe('génération', () => {
-  test('5 mots par défaut, plus de 64 bits', async () => {
+  test('6 mots par défaut, plus de 77 bits', async () => {
     for (const lang of ['fr', 'en']) {
       const { passphrase, bits } = await generatePassphrase({ lang });
       const words = passphrase.split('-');
+      assert.equal(DEFAULT_WORDS, 6);
       assert.equal(words.length, DEFAULT_WORDS);
-      assert.ok(bits > 64, `${lang} : ${bits} bits`);
+      assert.ok(bits > 77, `${lang} : ${bits} bits`);
       const list = await loadWordlist(lang);
       assert.ok(words.every((w) => list.includes(w)));
     }

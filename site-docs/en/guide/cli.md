@@ -54,7 +54,7 @@ cadenas lock photos/                 # → photos.zip.cadenas (the whole folder)
 cadenas lock a.pdf b.pdf             # → cadenas-YYYY-MM-DD.zip.cadenas
 cadenas lock --age report.pdf        # → report.pdf.age, readable by age / rage
 cadenas lock --hide-name report.pdf  # → cadenas-YYYY-MM-DD.zip.cadenas (name kept inside)
-cadenas passphrase                   # → random 5-word passphrase
+cadenas passphrase                   # → random 6-word passphrase
 ```
 
 | Command | Purpose |
@@ -82,7 +82,7 @@ A decrypted `.zip` archive opens with any tool.
 
 | Option | Purpose |
 |---|---|
-| `-w, --words <n>` | number of words, 3 to 20 (5 by default) |
+| `-w, --words <n>` | number of words, 3 to 20 (6 by default) |
 | `--lang <fr\|en>` | language of the words (default: the interface language) |
 
 ## Password

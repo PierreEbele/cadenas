@@ -48,6 +48,14 @@ Your files stay readable: the `.cadenas` format is
 [age](https://github.com/FiloSottile/age) or
 [rage](https://github.com/str4d/rage).
 
+## Will a quantum computer be able to open my files?
+
+Not by breaking the encryption: cadenas uses no public-key cryptography, which
+is what quantum computers threaten, and its 256-bit keys keep a wide margin.
+What matters is still the password: use a
+[generated passphrase](/en/guide/passwords). Details in the
+[security arguments](/en/reference/assurance#quantum-computers).
+
 ## Has cadenas been audited?
 
 Not by independent specialists yet. The audit is planned: its scope and the

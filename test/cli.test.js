@@ -337,10 +337,10 @@ describe('verify', () => {
 });
 
 describe('passphrase', () => {
-  test('5 mots français par défaut, sur stdout', () => {
+  test('6 mots français par défaut, sur stdout', () => {
     const result = cadenas(['passphrase']);
     assert.equal(result.code, 0, result.stderr);
-    assert.equal(result.stdout.trim().split('-').length, 5);
+    assert.equal(result.stdout.trim().split('-').length, 6);
   });
 
   test('--words et --lang', () => {

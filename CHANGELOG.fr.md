@@ -9,11 +9,28 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Non publié]
 
+### Ajouté
+
+- `cadenas verify` accepte plusieurs fichiers : le mot de passe est demandé une
+  seule fois, chaque fichier a sa ligne, et le code de sortie ne vaut 0 que si
+  tous sont intacts (#22).
+- Complétion du terminal pour bash, zsh et fish, dans `completions/` (#21).
+
+### Modifié
+
+- Les phrases de passe générées ont 6 mots au lieu de 5 : plus de 77 bits
+  d'entropie. `cadenas passphrase --words 5` en donne toujours 5.
+
 ### Corrigé
 
 - Site : l'indicateur de solidité ne note plus « Excellent » un nom et une
   date (`Jean-Dupont-1985`, `marseille-2024!`). Il compte désormais les mots,
   les nombres et les répétitions comme un attaquant les essaierait.
+
+### Documentation
+
+- Ce qu'un ordinateur quantique changerait pour les fichiers chiffrés
+  (docs/ASSURANCE.fr.md et FAQ).
 
 ## [1.7.1] - 2026-10-30
 

@@ -7,7 +7,7 @@ the Internet. The same tool is available on the command line.
 The fastest way: open **[getcadenas.com](https://getcadenas.com/)**, drop a
 file, choose a password, download the result.
 
-![Demo: a file named annual-report-2026.pdf is chosen, a five-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download.](/images/demo-en.gif)
+![Demo: a file named annual-report-2026.pdf is chosen, a six-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download.](/images/demo-en.gif)
 
 ## Why cadenas?
 

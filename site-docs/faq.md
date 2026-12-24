@@ -50,6 +50,14 @@ Vos fichiers restent lisibles : le format `.cadenas` est
 avec [age](https://github.com/FiloSottile/age) ou
 [rage](https://github.com/str4d/rage).
 
+## Un ordinateur quantique pourra-t-il ouvrir mes fichiers ?
+
+Pas en cassant le chiffrement : cadenas n'utilise pas de cryptographie à clé
+publique, celle que menacent les ordinateurs quantiques, et ses clés de
+256 bits gardent une large marge. Ce qui compte reste le mot de passe :
+utilisez une [phrase de passe générée](/guide/passwords). Détails dans
+l'[argumentaire de sécurité](/reference/assurance#ordinateurs-quantiques).
+
 ## cadenas a-t-il été audité ?
 
 Pas encore par des spécialistes indépendants. Cet audit est prévu : son

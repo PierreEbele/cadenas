@@ -24,7 +24,7 @@ existe en ligne de commande.
 
 <p align="center">
   <a href="https://getcadenas.com/">
-    <img src="docs/images/demo-fr.gif" alt="Démonstration du site cadenas : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de cinq mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé." width="480">
+    <img src="docs/images/demo-fr.gif" alt="Démonstration du site cadenas : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de six mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé." width="480">
   </a>
 </p>
 
@@ -165,7 +165,7 @@ cadenas lock photos/                  # → photos.zip.cadenas (tout le dossier)
 cadenas lock a.pdf b.pdf              # → cadenas-AAAA-MM-JJ.zip.cadenas
 cadenas lock --age rapport.pdf        # → rapport.pdf.age, lisible par age / rage
 cadenas lock --hide-name rapport.pdf  # → cadenas-AAAA-MM-JJ.zip.cadenas (nom gardé à l'intérieur)
-cadenas passphrase                    # → phrase de passe aléatoire de 5 mots
+cadenas passphrase                    # → phrase de passe aléatoire de 6 mots
 ```
 
 Plusieurs fichiers ou des dossiers sont réunis dans une archive `.zip` avant
@@ -216,9 +216,9 @@ Spécification complète du format `.cadenas` : [docs/FORMAT.fr.md](docs/FORMAT.
 
 ## Sécurité
 
-- Choisissez un mot de passe long : une phrase de 4 ou 5 mots aléatoires est facile
+- Choisissez un mot de passe long : une phrase de 5 ou 6 mots aléatoires est facile
   à retenir et très solide. Le bouton « Générer une phrase de passe » du site (ou
-  `cadenas passphrase`) en tire une au hasard : 5 mots, plus de 64 bits d'entropie.
+  `cadenas passphrase`) en tire une au hasard : 6 mots, plus de 77 bits d'entropie.
 - **Un mot de passe oublié ne peut pas être récupéré.**
 - Le nom du fichier et sa taille approximative restent visibles.
 - Le format `.cadenas` n'a pas encore été audité par des spécialistes indépendants.
@@ -271,6 +271,13 @@ Utilisez le bouton « Générer une phrase de passe » et notez-la en lieu sûr.
 **La personne à qui j'envoie le fichier pourra-t-elle l'ouvrir ?**
 Oui, si elle connaît le mot de passe : elle ouvre le même site, dépose le
 fichier et tape le mot de passe. Sans compte ni installation.
+
+**Un ordinateur quantique pourra-t-il ouvrir mes fichiers ?**
+Pas en cassant le chiffrement : cadenas n'utilise pas de cryptographie à clé
+publique, celle que menacent les ordinateurs quantiques, et ses clés de
+256 bits gardent une large marge. Ce qui compte reste le mot de passe :
+utilisez une phrase de passe générée. Détails :
+[docs/ASSURANCE.fr.md](docs/ASSURANCE.fr.md#ordinateurs-quantiques).
 
 **Quelle taille de fichier au maximum ?**
 Pas de limite fixe : les fichiers sont traités par blocs de 64 Kio. Dans

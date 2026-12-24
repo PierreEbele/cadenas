@@ -55,7 +55,7 @@ cadenas lock photos/                  # → photos.zip.cadenas (tout le dossier)
 cadenas lock a.pdf b.pdf              # → cadenas-AAAA-MM-JJ.zip.cadenas
 cadenas lock --age rapport.pdf        # → rapport.pdf.age, lisible par age / rage
 cadenas lock --hide-name rapport.pdf  # → cadenas-AAAA-MM-JJ.zip.cadenas (nom gardé à l'intérieur)
-cadenas passphrase                    # → phrase de passe aléatoire de 5 mots
+cadenas passphrase                    # → phrase de passe aléatoire de 6 mots
 ```
 
 | Commande | Rôle |
@@ -83,7 +83,7 @@ Options de `passphrase` :
 
 | Option | Rôle |
 |---|---|
-| `-w, --words <n>` | nombre de mots, de 3 à 20 (5 par défaut) |
+| `-w, --words <n>` | nombre de mots, de 3 à 20 (6 par défaut) |
 | `--lang <fr\|en>` | langue des mots (par défaut, celle de l'interface) |
 
 ## Mot de passe

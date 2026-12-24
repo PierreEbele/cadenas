@@ -7,8 +7,9 @@
  * - fr : 8191 mots, Tango pour Tails OS (CC0) → 13 bits par mot
  * - en : 7772 mots, EFF Large Wordlist sans ses 4 mots à tiret (CC BY 3.0 US) → 12,9 bits par mot
  *
- * Avec 5 mots par défaut, on dépasse 64 bits d'entropie : combiné au coût
- * d'Argon2id, c'est hors de portée d'une attaque par force brute.
+ * Avec 6 mots par défaut, on dépasse 77 bits d'entropie : combiné au coût
+ * d'Argon2id, c'est hors de portée d'une attaque par force brute, avec une
+ * marge face à un ordinateur quantique (docs/ASSURANCE.md).
  */
 const LOADERS = {
   fr: () => import('./wordlists/fr.js'),
@@ -16,7 +17,7 @@ const LOADERS = {
 };
 
 export const LANGUAGES = Object.keys(LOADERS);
-export const DEFAULT_WORDS = 5;
+export const DEFAULT_WORDS = 6;
 export const MIN_WORDS = 3;
 export const MAX_WORDS = 20;
 
@@ -52,7 +53,7 @@ export function entropyBits(listSize, count) {
  * Génère une phrase de passe.
  * @param {object} [options]
  * @param {'fr' | 'en'} [options.lang='fr']
- * @param {number} [options.words=5]
+ * @param {number} [options.words=6]
  * @returns {Promise<{ passphrase: string, bits: number }>}
  */
 export async function generatePassphrase({ lang = 'fr', words = DEFAULT_WORDS } = {}) {

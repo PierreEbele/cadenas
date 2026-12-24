@@ -8,7 +8,7 @@ Adresse : **[getcadenas.com](https://getcadenas.com/)**
    fichiers ou un dossier sont réunis dans une archive `.zip` avant d'être
    chiffrés.
 2. Saisissez un mot de passe, ou cliquez sur **Générer une phrase de passe**
-   pour en obtenir une de 5 mots tirés au hasard.
+   pour en obtenir une de 6 mots tirés au hasard.
 3. Téléchargez le résultat : `rapport.pdf` devient `rapport.pdf.cadenas`.
 
 ## Déchiffrer un fichier

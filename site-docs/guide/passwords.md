@@ -6,14 +6,14 @@ essai), mais un mot de passe court ou courant finira par être trouvé.
 
 ## La phrase de passe : longue et facile à retenir
 
-Une phrase de 4 ou 5 mots tirés au hasard est à la fois facile à retenir et
-très solide, par exemple `marmite odeur cible tango glacier`.
+Une phrase de 5 ou 6 mots tirés au hasard est à la fois facile à retenir et
+très solide, par exemple `marmite-odeur-cible-tango-glacier-plume`.
 
 - Sur le site, cliquez sur **Générer une phrase de passe**.
 - En ligne de commande, tapez `cadenas passphrase`.
 
-Les 5 mots sont tirés au hasard par l'ordinateur dans une liste de plus de
-7 000 mots : plus de 64 bits d'entropie. Ne choisissez pas les mots
+Les 6 mots sont tirés au hasard par l'ordinateur dans une liste de plus de
+7 000 mots : plus de 77 bits d'entropie. Ne choisissez pas les mots
 vous-même, l'esprit humain est un mauvais générateur de hasard.
 
 Les listes de mots utilisées :

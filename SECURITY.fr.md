@@ -19,7 +19,7 @@
   produire et lire.
 - **La sécurité dépend du mot de passe.** Argon2id ralentit fortement les
   attaques par force brute, mais ne protège pas un mot de passe court ou
-  courant. Préférez une phrase de passe de 4 à 5 mots aléatoires ou au moins
+  courant. Préférez une phrase de passe de 5 à 6 mots aléatoires ou au moins
   12 caractères aléatoires.
 - Le nom du fichier et sa taille approximative ne sont pas cachés.
 - Un mot de passe oublié est définitivement perdu : il n'existe aucun moyen de

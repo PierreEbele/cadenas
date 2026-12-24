@@ -9,11 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `cadenas verify` accepts several files: the password is asked once, each
+  file gets its own line, and the exit code is 0 only if all are intact (#22).
+- Shell completion for bash, zsh and fish, in `completions/` (#21).
+
+### Changed
+
+- Generated passphrases have 6 words instead of 5: more than 77 bits of
+  entropy. `cadenas passphrase --words 5` still gives 5.
+
 ### Fixed
 
 - Website: the strength meter no longer rates names and dates as
   "Excellent" (`Jean-Dupont-1985`, `marseille-2024!`). It now counts words,
   numbers and repetitions the way an attacker would try them.
+
+### Documentation
+
+- What a quantum computer would change for encrypted files
+  (docs/ASSURANCE.md and FAQ).
 
 ## [1.7.1] - 2026-10-30
 

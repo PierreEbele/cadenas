@@ -6,14 +6,14 @@ short or common password will eventually be found.
 
 ## The passphrase: long and easy to remember
 
-A phrase of 4 or 5 randomly drawn words is both easy to remember and very
-strong, for example `canopy gravel unfold mascot thrift`.
+A phrase of 5 or 6 randomly drawn words is both easy to remember and very
+strong, for example `canopy-gravel-unfold-mascot-thrift-walnut`.
 
 - On the website, click **Generate a passphrase**.
 - On the command line, type `cadenas passphrase`.
 
-The 5 words are drawn at random by the computer from a list of more than
-7,000 words: over 64 bits of entropy. Don't pick the words yourself: the
+The 6 words are drawn at random by the computer from a list of more than
+7,000 words: over 77 bits of entropy. Don't pick the words yourself: the
 human mind is a poor source of randomness.
 
 Word lists used:

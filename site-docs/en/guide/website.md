@@ -6,7 +6,7 @@ Address: **[getcadenas.com](https://getcadenas.com/)**
 
 1. Drop a file, several files or a whole folder. Several files or a folder
    are bundled into a `.zip` archive before being encrypted.
-2. Enter a password, or click **Generate a passphrase** to get one made of 5
+2. Enter a password, or click **Generate a passphrase** to get one made of 6
    random words.
 3. Download the result: `report.pdf` becomes `report.pdf.cadenas`.
 

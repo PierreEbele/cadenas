@@ -24,7 +24,7 @@ Internet. The same tool is available on the command line.
 
 <p align="center">
   <a href="https://getcadenas.com/">
-    <img src="docs/images/demo-en.gif" alt="Demo of the cadenas website: a file named annual-report-2026.pdf is chosen, a five-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download." width="480">
+    <img src="docs/images/demo-en.gif" alt="Demo of the cadenas website: a file named annual-report-2026.pdf is chosen, a six-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download." width="480">
   </a>
 </p>
 
@@ -164,7 +164,7 @@ cadenas lock photos/                  # → photos.zip.cadenas (the whole folder
 cadenas lock a.pdf b.pdf              # → cadenas-YYYY-MM-DD.zip.cadenas
 cadenas lock --age report.pdf         # → report.pdf.age, readable by age / rage
 cadenas lock --hide-name report.pdf   # → cadenas-YYYY-MM-DD.zip.cadenas (name kept inside)
-cadenas passphrase --lang en          # → random 5-word passphrase
+cadenas passphrase --lang en          # → random 6-word passphrase
 ```
 
 Several files or folders are bundled into a `.zip` archive before being
@@ -214,9 +214,9 @@ Full specification of the `.cadenas` format: [docs/FORMAT.md](docs/FORMAT.md).
 
 ## Security
 
-- Choose a long password: a phrase of 4 or 5 random words is easy to remember
+- Choose a long password: a phrase of 5 or 6 random words is easy to remember
   and very strong. The website's “Generate a passphrase” button (or
-  `cadenas passphrase`) picks one at random: 5 words, more than 64 bits of entropy.
+  `cadenas passphrase`) picks one at random: 6 words, more than 77 bits of entropy.
 - **A forgotten password cannot be recovered.**
 - The file name and its approximate size remain visible.
 - The `.cadenas` format has not yet been audited by independent experts.
@@ -269,6 +269,12 @@ No, and nobody can: there is no back door and no recovery. Use the
 **Can the person I send the file to open it?**
 Yes, if they know the password: they open the same website, drop the file and
 type the password. No account, no installation.
+
+**Will a quantum computer be able to open my files?**
+Not by breaking the encryption: cadenas uses no public-key cryptography, which
+is what quantum computers threaten, and its 256-bit keys keep a wide margin.
+What matters is still the password: use a generated passphrase. Details:
+[docs/ASSURANCE.md](docs/ASSURANCE.md#quantum-computers).
 
 **How large can a file be?**
 There is no fixed limit: files are processed in 64 KiB chunks. In Chrome,

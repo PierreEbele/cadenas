@@ -16,12 +16,16 @@ Drop the `.cadenas` or `.age` file, type the password, download the original
 file. cadenas recognizes on its own whether a file needs encrypting or
 decrypting.
 
+You can also drop several files encrypted with the same password: they are
+decrypted in one go and bundled into a `.zip` archive. If one of them fails,
+cadenas says which one.
+
 If the password is wrong, or if the file was modified or truncated, cadenas
 says so and produces no file.
 
 ::: tip Received an encrypted file?
 The page **[getcadenas.com/#decrypt](https://getcadenas.com/#decrypt)** does
-only one thing: open an encrypted file. It is the address to give your
+only one thing: open encrypted files. It is the address to give your
 recipient (see [Send an encrypted file](./sharing)).
 :::
 

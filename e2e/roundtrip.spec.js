@@ -105,6 +105,35 @@ test('nom masqué : nom neutre, nom d’origine rangé dans l’archive', async 
   await expect(page.locator('#hide-name-field')).toBeHidden();
 });
 
+test('plusieurs fichiers chiffrés : un seul mot de passe, une archive .zip', async ({ page }) => {
+  const files = [
+    { name: 'a.txt.cadenas', content: await encryptInNode('contenu a', 'commun') },
+    { name: 'b.txt.age', content: await encryptInNode('contenu b', 'commun', 'age') },
+    { name: 'a.txt.age', content: await encryptInNode('autre a', 'commun', 'age') },
+  ];
+  await chooseFiles(page, files);
+  await expect(page.locator('#file-info')).toContainText('3 fichiers chiffrés');
+  await expect(page.locator('#submit')).toHaveText('Déchiffrer');
+  await submit(page, 'commun', { confirm: false });
+  const { name, bytes } = await download(page);
+  await expect(page.locator('#result-title')).toHaveText('3 fichiers déchiffrés');
+  expect(name).toMatch(/^cadenas-\d{4}-\d{2}-\d{2}\.zip$/);
+  const contents = Object.entries(unzipSync(new Uint8Array(bytes))).map(([path, data]) => [path, Buffer.from(data).toString()]);
+  // Deux fichiers qui donnent le même nom : aucun n'est perdu.
+  expect(contents).toEqual([['a.txt', 'contenu a'], ['b.txt', 'contenu b'], ['a (2).txt', 'autre a']]);
+});
+
+test('plusieurs fichiers chiffrés : l’erreur dit quel fichier est en cause', async ({ page }) => {
+  await page.goto('./#dechiffrer');
+  await chooseFiles(page, [
+    { name: 'a.txt.cadenas', content: await encryptInNode('a', 'commun') },
+    { name: 'b.txt.cadenas', content: await encryptInNode('b', 'autre') },
+  ]);
+  await submit(page, 'commun', { confirm: false });
+  await expect(page.locator('#error')).toHaveText('b.txt.cadenas : Mot de passe incorrect.', { timeout: 60_000 });
+  await expect(page.locator('#result')).toBeHidden();
+});
+
 test('la langue choisie s’applique et reste mémorisée', async ({ page }) => {
   const formatLink = page.locator('a[data-i18n="footer.format"]');
   await expect(formatLink).toHaveAttribute('href', 'https://docs.getcadenas.com/reference/format');
@@ -146,7 +175,7 @@ for (const { locale, lang, submitLabel, decrypted } of [
   });
 }
 
-test('page de déchiffrement (#dechiffrer) : un seul fichier chiffré, rien d’autre', async ({ page }) => {
+test('page de déchiffrement (#dechiffrer) : des fichiers chiffrés, rien d’autre', async ({ page }) => {
   await page.goto('./#dechiffrer');
   await expect(page.locator('#drop-title')).toHaveText('Déposez ici le fichier chiffré que vous avez reçu');
   await expect(page.locator('#pick-folder')).toBeHidden();

@@ -5,7 +5,8 @@
  * Message reçu :
  *   { mode: 'encrypt' | 'decrypt', password, format,
  *     files: [{ file, path }],   // un seul fichier, ou plusieurs à archiver
- *     archive: boolean,          // regrouper les fichiers dans un .zip avant chiffrement
+ *     archive: boolean,          // regrouper les fichiers dans un .zip, avant
+ *                                // chiffrement ou après déchiffrement
  *     handle?,                   // FileSystemFileHandle : écrire directement sur le disque
  *     port? }                    // MessagePort vers le service worker : téléchargement en flux
  * Messages émis :
@@ -13,22 +14,28 @@
  *   { type: 'stream' }           // le flux est prêt : la page lance le téléchargement
  *   { type: 'progress', done, total }
  *   { type: 'done', blob | saved: true, size, format }
- *   { type: 'error', code }
+ *   { type: 'error', code, file? } // file : le fichier en cause, s'il y en a plusieurs
  */
-import { CadenasError, archiveSize, createArchive, decrypt, encrypt, prepareEntries } from '../src/core.js';
+import { CadenasError, archiveSize, createArchive, decrypt, decryptedName, encrypt, prepareEntries } from '../src/core.js';
 
 self.onmessage = async ({ data: job }) => {
+  let current; // fichier en cours, quand il y en a plusieurs à déchiffrer
   try {
     self.postMessage({ type: 'phase', phase: 'key' });
-    const { stream: source, size } = openInput(job);
-    const input = withProgress(source, size);
-
+    let size;
     let output;
     let format = job.format;
-    if (job.mode === 'encrypt') {
-      output = await encrypt(input, job.password, { format });
+    if (job.mode === 'decrypt' && job.archive) {
+      size = job.files.reduce((sum, { file }) => sum + file.size, 0);
+      output = await decryptMany(job, size, (path) => {
+        current = path;
+      });
     } else {
-      ({ stream: output, format } = await decrypt(input, job.password));
+      const source = openInput(job);
+      size = source.size;
+      const input = withProgress(source.stream, size);
+      if (job.mode === 'encrypt') output = await encrypt(input, job.password, { format });
+      else ({ stream: output, format } = await decrypt(input, job.password));
     }
 
     self.postMessage({ type: 'phase', phase: 'process' });
@@ -70,7 +77,7 @@ self.onmessage = async ({ data: job }) => {
     self.postMessage({ type: 'done', blob, size: blob.size, format });
   } catch (err) {
     if (!(err instanceof CadenasError)) console.error(err);
-    self.postMessage({ type: 'error', code: err instanceof CadenasError ? err.code : 'INTERNAL' });
+    self.postMessage({ type: 'error', code: err instanceof CadenasError ? err.code : 'INTERNAL', file: current });
   }
 };
 
@@ -86,6 +93,28 @@ function openInput({ files, archive }) {
     })),
   );
   return { stream: createArchive(entries), size: archiveSize(entries) };
+}
+
+/**
+ * Déchiffre plusieurs fichiers, avec le même mot de passe, dans une archive
+ * .zip produite en flux. Un seul fichier en erreur fait échouer l'ensemble :
+ * `onFile` indique lequel est en cours.
+ */
+async function decryptMany({ files, password }, total, onFile) {
+  const count = progressCounter(total);
+  const open = async ({ file, path }) => {
+    onFile(path);
+    return (await decrypt(file.stream().pipeThrough(count()), password)).stream;
+  };
+  // Le premier est ouvert tout de suite : un mot de passe faux est signalé
+  // avant de commencer un téléchargement.
+  const first = await open(files[0]);
+  const entries = files.map((item, i) => ({
+    path: item.path.replace(/[^/]*$/, decryptedName),
+    lastModified: new Date(item.file.lastModified),
+    open: () => (i === 0 ? first : open(item)),
+  }));
+  return createArchive(prepareEntries(entries));
 }
 
 /**
@@ -126,10 +155,13 @@ function pipeToPort(stream, port) {
 }
 
 /** Relaie un flux en signalant régulièrement le nombre d'octets lus. */
-function withProgress(stream, total) {
+const withProgress = (stream, total) => stream.pipeThrough(progressCounter(total)());
+
+/** Compteur commun à plusieurs flux : chaque appel donne un relais pour l'un d'eux. */
+function progressCounter(total) {
   let done = 0;
   let lastReport = 0;
-  return stream.pipeThrough(
+  return () =>
     new TransformStream({
       transform(chunk, controller) {
         done += chunk.length;
@@ -140,6 +172,5 @@ function withProgress(stream, total) {
         }
         controller.enqueue(chunk);
       },
-    }),
-  );
+    });
 }

@@ -54,9 +54,10 @@ export function uniquePaths(paths) {
 /**
  * @typedef {object} ArchiveEntry
  * @property {string} path            chemin relatif dans l'archive
- * @property {number} size            taille en octets
+ * @property {number} [size]          taille en octets, vérifiée si elle est donnée
  * @property {Date} [lastModified]
- * @property {() => ReadableStream<Uint8Array>} open  ouvert seulement au moment de l'écrire
+ * @property {() => ReadableStream<Uint8Array> | Promise<ReadableStream<Uint8Array>>} open
+ *   ouvert seulement au moment de l'écrire
  */
 
 /** Prépare les entrées : chemins nettoyés et uniques. */
@@ -86,7 +87,7 @@ export function createArchive(entries) {
         name: entry.path,
         size: entry.size,
         lastModified: entry.lastModified ?? new Date(),
-        input: entry.open(),
+        input: await entry.open(),
       };
     }
   }

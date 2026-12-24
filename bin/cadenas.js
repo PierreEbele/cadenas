@@ -256,7 +256,7 @@ async function rekey(input, options) {
     progress.done();
   }
   await chmod(path, mode & 0o777);
-  stderr.write(`${t('done.rekeyed', { path: displayPath(path) })}\n`);
+  stderr.write(`${t('done.rekeyed', { path: displayPath(source.path) })}\n`);
 }
 
 /**

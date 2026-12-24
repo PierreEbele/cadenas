@@ -25,6 +25,8 @@ const plain = await readAll(stream);
 Data flows as a stream, in 64 KiB chunks: a large file does not need to fit
 in memory if you plug a read stream and a write stream straight in.
 
+TypeScript types are included.
+
 ## Errors
 
 Errors are `CadenasError` instances with a stable `code`, meant to be tested

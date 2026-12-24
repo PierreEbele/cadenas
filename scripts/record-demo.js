@@ -6,9 +6,15 @@
 //     [a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:\
 //     diff_mode=rectangle" docs/images/demo-en.gif
 //
-// CHROME=<chemin> permet d'utiliser un Chromium déjà installé.
+// Le site local est présenté à l'adresse getcadenas.com, que la page affiche à
+// la fin ; aucune requête ne part vers le vrai site.
+//
+// CHROME=<chemin> permet d'utiliser un Chromium déjà installé, et LOCAL=<adresse>
+// un autre port que 4173.
 import { chromium } from '@playwright/test';
 
+const SITE = 'https://getcadenas.com';
+const LOCAL = process.env.LOCAL ?? 'http://localhost:4173';
 const [lang = 'en', out = 'demo'] = process.argv.slice(2);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const size = { width: 720, height: 860 };
@@ -18,9 +24,18 @@ const context = await browser.newContext({
   locale: lang === 'fr' ? 'fr-FR' : 'en-US',
   viewport: size,
   recordVideo: { dir: out, size },
+  serviceWorkers: 'block', // ses requêtes échapperaient à la redirection
+});
+await context.route(`${SITE}/**`, async (route) => {
+  const response = await fetch(route.request().url().replace(SITE, LOCAL));
+  await route.fulfill({
+    status: response.status,
+    headers: { 'content-type': response.headers.get('content-type') ?? 'application/octet-stream' },
+    body: Buffer.from(await response.arrayBuffer()),
+  });
 });
 const page = await context.newPage();
-await page.goto('http://localhost:4173/');
+await page.goto(`${SITE}/`);
 await sleep(1200);
 
 const name = lang === 'fr' ? 'rapport-annuel-2026.pdf' : 'annual-report-2026.pdf';

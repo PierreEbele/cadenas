@@ -7,7 +7,7 @@ Internet. Le même outil existe en ligne de commande.
 Le plus rapide : ouvrez **[getcadenas.com](https://getcadenas.com/)**, déposez
 un fichier, choisissez un mot de passe, téléchargez le résultat.
 
-![Démonstration : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de cinq mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé.](/images/demo-fr.gif)
+![Démonstration : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de six mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé.](/images/demo-fr.gif)
 
 ## Pourquoi cadenas ?
 

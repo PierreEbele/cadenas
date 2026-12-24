@@ -24,7 +24,7 @@ Internet. The same tool is available on the command line.
 
 <p align="center">
   <a href="https://getcadenas.com/">
-    <img src="docs/images/demo-en.gif" alt="Demo of the cadenas website: a file named annual-report-2026.pdf is chosen, a five-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download." width="480">
+    <img src="docs/images/demo-en.gif" alt="Demo of the cadenas website: a file named annual-report-2026.pdf is chosen, a six-word passphrase is generated and rated excellent, the file is encrypted in a few seconds and annual-report-2026.pdf.cadenas is ready to download." width="480">
   </a>
 </p>
 

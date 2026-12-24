@@ -24,7 +24,7 @@ existe en ligne de commande.
 
 <p align="center">
   <a href="https://getcadenas.com/">
-    <img src="docs/images/demo-fr.gif" alt="Démonstration du site cadenas : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de cinq mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé." width="480">
+    <img src="docs/images/demo-fr.gif" alt="Démonstration du site cadenas : un fichier rapport-annuel-2026.pdf est choisi, une phrase de passe de six mots est générée et jugée excellente, le fichier est chiffré en quelques secondes et rapport-annuel-2026.pdf.cadenas est prêt à être téléchargé." width="480">
   </a>
 </p>
 

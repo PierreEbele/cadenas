@@ -20,11 +20,6 @@ may change: discussions take place in the
   the axe audit and keyboard navigation are already tested
   automatically.
 
-### Features
-
-- Installation with winget: the manifest is submitted to
-  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/444448).
-
 ## Not planned
 
 These choices follow from the [project principles](CONTRIBUTING.md#project-principles):

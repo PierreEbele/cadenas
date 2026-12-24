@@ -91,6 +91,10 @@ Online version: **<https://getcadenas.com/>**
 2. Enter a password.
 3. Download the result.
 
+To open several encrypted files at once, drop them together: they share one
+password and come back in a `.zip` archive. For a code or a note, click **Write a
+text**: you get an encrypted message to paste into an email or a chat.
+
 cadenas detects on its own whether a file needs to be encrypted or decrypted.
 The website is available in English, French, Spanish and German, following your
 browser's language.
@@ -136,6 +140,12 @@ To build it yourself: `docker build -t cadenas .`
 
 ```bash
 brew install pierreebele/cadenas/cadenas
+```
+
+**With winget** (Windows; a new version arrives there a few days after its release):
+
+```bash
+winget install PierreEbele.cadenas
 ```
 
 **With Node.js** (22 or newer):
@@ -185,12 +195,13 @@ cadenas unlock project.tar.cadenas -o - --password-file ~/.key | tar x
 | `-o, --output <path>` | output file (`-`: standard output) |
 | `-f, --force` | overwrite the output file if it exists |
 | `--age` | encrypt in the age format (with `lock`) |
+| `--hide-name` | hide the file name (with `lock`) |
 | `--password-file <file>` | read the password from a file (first line) |
 | `--password-stdin` | read the password from standard input |
 | `--new-password-file <file>` | read the new password from a file (with `rekey`) |
 | `-h, --help` / `-v, --version` | help / version |
 | `-w, --words <n>` | number of words for `passphrase` (default 6) |
-| `--lang <fr\|en>` | language of the `passphrase` words (default fr) |
+| `--lang <fr\|en>` | language of the `passphrase` words (default: the interface language) |
 
 The password is asked without echo (twice when encrypting), directly in the
 terminal even when data comes from standard input. When writing to a file, an
@@ -201,7 +212,7 @@ French, following the system language (`LANG=fr_FR.UTF-8` for French).
 
 **Shell completion**: the scripts are in [`completions/`](completions), and in
 the npm package. They complete commands, options and files (only `.cadenas` and
-`.age` files after `unlock` and `verify`). From a copy of that folder:
+`.age` files after `unlock`, `verify` and `rekey`). From a copy of that folder:
 
 ```bash
 # bash, in ~/.bashrc
@@ -237,7 +248,8 @@ Full specification of the `.cadenas` format: [docs/FORMAT.md](docs/FORMAT.md).
   and very strong. The website's “Generate a passphrase” button (or
   `cadenas passphrase`) picks one at random: 6 words, more than 77 bits of entropy.
 - **A forgotten password cannot be recovered.**
-- The file name and its approximate size remain visible.
+- The file name and its approximate size remain visible. To hide the
+  name: "Hide the file name" on the website, or `--hide-name`.
 - The `.cadenas` format has not yet been audited by independent experts.
 
 Details and vulnerability reporting: [SECURITY.md](SECURITY.md). Threat model
@@ -256,8 +268,9 @@ const { format, stream } = await decrypt(streamFromBytes(sealed), 'password');
 const plain = await readAll(stream);
 ```
 
-`encrypt(stream, password, { format: 'age' })` produces an age file. Errors are
-`CadenasError` instances with a stable `code` (`WRONG_PASSWORD`, `CORRUPTED`,
+`encrypt(stream, password, { format: 'age' })` produces an age file; add
+`armor: true` to get text to copy and paste. TypeScript types are included. Errors
+are `CadenasError` instances with a stable `code` (`WRONG_PASSWORD`, `CORRUPTED`,
 `TRUNCATED`, `UNKNOWN_FORMAT`…), documented in [`src/errors.js`](src/errors.js).
 
 ## FAQ

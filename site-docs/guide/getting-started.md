@@ -24,6 +24,7 @@ quel appareil muni d'un navigateur**.
 |---|---|
 | Chiffrer ou ouvrir un fichier, sans rien installer, même sur téléphone | [le site](./website) |
 | Envoyer un fichier chiffré à quelqu'un | [le site](./sharing), page « déchiffrer » pour le destinataire |
+| Envoyer un code, un identifiant ou une note, sans fichier | [le site](./website#chiffrer-un-texte), « Écrire un texte » |
 | Automatiser, chiffrer des sauvegardes, travailler dans un terminal | [la ligne de commande](./cli) |
 | Proposer cadenas sur votre propre serveur ou réseau | [l'image Docker](./docker) |
 | Intégrer le chiffrement dans votre application | [la bibliothèque JavaScript](./library) |
@@ -68,7 +69,8 @@ mot de passe en lieu sûr : voir [Choisir un mot de passe](./passwords).
 :::
 
 - Le nom du fichier et sa taille approximative restent visibles. Pour cacher
-  le nom, utilisez `--hide-name` en [ligne de commande](./cli).
+  le nom, cochez **Masquer le nom du fichier** sur le site, ou utilisez
+  `--hide-name` en [ligne de commande](./cli).
 - Le format `.cadenas` n'a pas encore été audité par des spécialistes
   indépendants. Si vous avez besoin d'un format largement relu, choisissez le
   [format age](./formats).

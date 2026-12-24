@@ -19,11 +19,6 @@ priorités peuvent changer : les discussions ont lieu dans les
 - Parcours complet au lecteur d'écran (NVDA, VoiceOver), vérifié à la main :
   l'audit axe et le parcours au clavier sont déjà testés automatiquement.
 
-### Fonctionnalités
-
-- Installation avec winget : le manifeste est soumis à
-  [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs/pull/444448).
-
 ## Pas prévu
 
 Ces choix découlent des [principes du projet](CONTRIBUTING.fr.md#principes-du-projet) :

@@ -11,6 +11,10 @@ website.
 brew install pierreebele/cadenas/cadenas
 ```
 
+```bash [winget (Windows)]
+winget install PierreEbele.cadenas
+```
+
 ```bash [npm (Node.js 22+)]
 npm install -g cadenas
 ```
@@ -20,6 +24,8 @@ npx cadenas lock report.pdf
 ```
 
 :::
+
+A new version arrives on winget a few days after its release.
 
 ### Without Node.js: standalone executable
 
@@ -49,7 +55,9 @@ More checks (signed tags, npm provenance, Docker image) are described in
 ```bash
 cadenas lock report.pdf              # → report.pdf.cadenas
 cadenas unlock report.pdf.cadenas    # → report.pdf
+cadenas unlock *.cadenas             # several files, the password is asked once
 cadenas verify report.pdf.cadenas    # checks the file and the password, writes nothing
+cadenas rekey report.pdf.cadenas     # changes the password, in place
 cadenas lock photos/                 # → photos.zip.cadenas (the whole folder)
 cadenas lock a.pdf b.pdf             # → cadenas-YYYY-MM-DD.zip.cadenas
 cadenas lock --age report.pdf        # → report.pdf.age, readable by age / rage
@@ -123,8 +131,8 @@ cadenas verify project.tar.cadenas --password-file ~/.secret && echo intact
 cadenas verify backups/*.cadenas --password-file ~/.secret
 ```
 
-With several files, `verify` uses the same password for all of them, goes on
-after an error, and exits with `0` only if every file is intact.
+With several files, `unlock` and `verify` use the same password for all of them,
+go on after an error, and exit with `0` only if every file succeeds.
 
 Guaranteed behavior:
 
@@ -132,7 +140,8 @@ Guaranteed behavior:
   file behind;
 - to standard output, a non-zero exit code means the data is incomplete;
 - messages go to standard error, never into the data;
-- an existing file is never overwritten without `-f`.
+- an existing file is never overwritten without `-f`, except by `rekey`, which
+  replaces the file only once the new one is complete.
 
 | Exit code | Meaning |
 |---|---|
@@ -140,6 +149,14 @@ Guaranteed behavior:
 | `1` | error (wrong password, tampered file…) |
 | `2` | usage error (unknown option…) |
 | `130` | cancelled (Ctrl+C) |
+
+## Shell completion
+
+Scripts for bash, zsh and fish complete commands, options and files. They are in
+the [`completions/`](https://github.com/PierreEbele/cadenas/tree/main/completions)
+folder and in the npm package; the
+[README](https://github.com/PierreEbele/cadenas#command-line) explains how to
+install them.
 
 ## Message language
 

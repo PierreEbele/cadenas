@@ -62,7 +62,7 @@ cadenas passphrase                    # → phrase de passe aléatoire de 5 mots
 |---|---|
 | `lock <fichier\|dossier>…` | chiffre ; plusieurs fichiers ou un dossier donnent une archive `.zip` chiffrée |
 | `unlock <fichier>` | déchiffre un fichier `.cadenas` ou `.age` (format détecté automatiquement) |
-| `verify <fichier>` | vérifie le fichier et le mot de passe sans rien écrire |
+| `verify <fichier>…` | vérifie les fichiers et le mot de passe sans rien écrire |
 | `passphrase` | génère une phrase de passe aléatoire |
 
 Une archive `.zip` déchiffrée s'ouvre avec n'importe quel outil.
@@ -109,7 +109,13 @@ cadenas unlock projet.tar.cadenas -o - --password-file ~/.cle | tar x
 
 # Vérifier une sauvegarde sans l'écrire sur le disque
 cadenas verify projet.tar.cadenas --password-file ~/.cle && echo intact
+
+# Vérifier tout un dossier de sauvegardes : une ligne par fichier
+cadenas verify sauvegardes/*.cadenas --password-file ~/.cle
 ```
+
+Avec plusieurs fichiers, `verify` utilise le même mot de passe pour tous,
+continue après une erreur et ne renvoie `0` que si tous sont intacts.
 
 Comportement garanti :
 

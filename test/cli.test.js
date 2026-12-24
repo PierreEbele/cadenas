@@ -332,7 +332,39 @@ describe('verify', () => {
     assert.equal(cadenas(['verify', '-o', 'x.txt', 'v.txt.cadenas']).code, 2);
     assert.equal(cadenas(['verify', '-f', 'v.txt.cadenas']).code, 2);
     assert.equal(cadenas(['verify', '--age', 'v.txt.cadenas']).code, 2);
-    assert.equal(cadenas(['verify', 'a.cadenas', 'b.cadenas']).code, 2);
+  });
+
+  test('plusieurs fichiers : un seul mot de passe, une ligne par fichier', () => {
+    const all = cadenas(['verify', '--password-stdin', 'v.txt.cadenas', 'va.txt.age'], 'pwd');
+    assert.equal(all.code, 0, all.stderr);
+    assert.deepEqual(all.stderr.trim().split('\n'), [
+      '✔ v.txt.cadenas : intact (format cadenas, 150,0 ko)',
+      '✔ va.txt.age : intact (format age, 3 octets)',
+      'Fichiers intacts : 2 sur 2.',
+    ]);
+    assert.equal(all.stdout, '');
+  });
+
+  test('plusieurs fichiers : une erreur n’arrête pas les suivants, code 1', () => {
+    writeFileSync(file('v-clair.txt'), 'en clair');
+    const inputs = ['v-altere.cadenas', 'absent.cadenas', 'v-clair.txt', 'v.txt.cadenas'];
+    const result = cadenas(['verify', '--password-stdin', ...inputs], 'pwd');
+    assert.equal(result.code, 1);
+    const lines = result.stderr.trim().split('\n');
+    assert.equal(lines.length, 5);
+    assert.match(lines[0], /^✖ v-altere\.cadenas : .*endommagé/);
+    assert.match(lines[1], /^✖ absent\.cadenas : Introuvable/);
+    assert.match(lines[2], /^✖ v-clair\.txt : Ce fichier n’est ni/);
+    assert.match(lines[3], /^✔ v\.txt\.cadenas : intact/);
+    assert.equal(lines[4], 'Fichiers intacts : 1 sur 4.');
+
+    const wrong = cadenas(['verify', '--password-stdin', 'v.txt.cadenas', 'va.txt.age'], 'mauvais');
+    assert.equal(wrong.code, 1);
+    assert.equal(wrong.stderr.match(/Mot de passe incorrect/g).length, 2);
+  });
+
+  test('unlock refuse toujours plusieurs fichiers : code 2', () => {
+    assert.equal(cadenas(['unlock', 'a.cadenas', 'b.cadenas']).code, 2);
   });
 });
 

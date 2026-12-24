@@ -1,0 +1,51 @@
+#compdef cadenas
+# Complétion zsh de cadenas. Installation : voir le README.
+
+_cadenas() {
+  local -a commands password output
+  commands=(
+    'lock:encrypt a file, several files or a folder'
+    'unlock:decrypt a .cadenas or .age file'
+    'verify:check a file and its password'
+    'passphrase:generate a random passphrase'
+  )
+  password=(
+    '(--password-stdin)--password-file[read the password from a file]:file:_files'
+    '(--password-file)--password-stdin[read the password from standard input]'
+  )
+  output=(
+    '(-o --output)'{-o,--output}'[output file]:file:_files'
+    '(-f --force)'{-f,--force}'[overwrite the output file]'
+  )
+
+  if ((CURRENT == 2)); then
+    _describe command commands
+    _arguments '(- *)'{-h,--help}'[show the help]' '(- *)'{-v,--version}'[show the version]'
+    return
+  fi
+
+  local command=$words[2]
+  shift words
+  ((CURRENT--))
+  case $command in
+    lock | encrypt)
+      _arguments $output $password \
+        '--age[encrypt in the age format]' \
+        '--hide-name[hide the file name]' \
+        '*:file:_files'
+      ;;
+    unlock | decrypt) _arguments $output $password '1:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
+    verify) _arguments $password '*:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
+    passphrase)
+      _arguments \
+        '(-w --words)'{-w,--words}'[number of words]:number:' \
+        '--lang[language of the words]:language:(fr en)'
+      ;;
+  esac
+}
+
+if [[ $funcstack[1] == _cadenas ]]; then
+  _cadenas "$@"
+else
+  compdef _cadenas cadenas
+fi

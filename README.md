@@ -196,6 +196,21 @@ writing to standard output, a non-zero exit code means the data is incomplete.
 Messages go to standard error, never into the data. They are in English or
 French, following the system language (`LANG=fr_FR.UTF-8` for French).
 
+**Shell completion**: the scripts are in [`completions/`](completions), and in
+the npm package. They complete commands, options and files (only `.cadenas` and
+`.age` files after `unlock` and `verify`). From a copy of that folder:
+
+```bash
+# bash, in ~/.bashrc
+source /path/to/completions/cadenas.bash
+
+# zsh, in ~/.zshrc, before compinit
+fpath=(/path/to/completions $fpath)
+
+# fish
+cp completions/cadenas.fish ~/.config/fish/completions/
+```
+
 Exit codes: `0` success, `1` error, `2` usage error, `130` cancelled.
 
 ## `.cadenas` and `.age` formats
@@ -299,6 +314,7 @@ Layout:
 src/        shared core (formats, detection, file names)
 web/        website (page, styles, encryption worker)
 bin/        command line
+completions/  shell completion (bash, zsh, fish)
 docker/     nginx configuration for the image
 docs/       format, architecture, security arguments
 site-docs/  documentation website (docs.getcadenas.com)

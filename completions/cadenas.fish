@@ -9,7 +9,7 @@ set -l commands lock encrypt unlock decrypt verify passphrase
 
 complete -c cadenas -f
 complete -c cadenas -n "not __fish_seen_subcommand_from $commands" -a lock -d 'Encrypt files or a folder'
-complete -c cadenas -n "not __fish_seen_subcommand_from $commands" -a unlock -d 'Decrypt a .cadenas or .age file'
+complete -c cadenas -n "not __fish_seen_subcommand_from $commands" -a unlock -d 'Decrypt .cadenas or .age files'
 complete -c cadenas -n "not __fish_seen_subcommand_from $commands" -a verify -d 'Check a file and its password'
 complete -c cadenas -n "not __fish_seen_subcommand_from $commands" -a passphrase -d 'Generate a random passphrase'
 complete -c cadenas -s h -l help -d 'Show the help'

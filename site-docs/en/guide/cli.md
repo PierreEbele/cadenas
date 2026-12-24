@@ -60,7 +60,7 @@ cadenas passphrase                   # → random 6-word passphrase
 | Command | Purpose |
 |---|---|
 | `lock <file\|folder>…` | encrypt; several files or a folder give an encrypted `.zip` archive |
-| `unlock <file>` | decrypt a `.cadenas` or `.age` file (format detected automatically) |
+| `unlock <file>…` | decrypt `.cadenas` or `.age` files (format detected automatically), each next to the original |
 | `verify <file>…` | check the files and the password without writing anything |
 | `passphrase` | generate a random passphrase |
 

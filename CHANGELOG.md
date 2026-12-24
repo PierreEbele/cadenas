@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `cadenas unlock` accepts several files: the password is asked once, and a
+  file that fails does not stop the others.
 - `cadenas verify` accepts several files: the password is asked once, each
   file gets its own line, and the exit code is 0 only if all are intact (#22).
 - Shell completion for bash, zsh and fish, in `completions/` (#21).

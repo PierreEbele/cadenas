@@ -236,10 +236,6 @@ describe('plusieurs fichiers et dossiers', () => {
     assert.ok(!result.stderr.includes('\x1b'), JSON.stringify(result.stderr));
     assert.match(result.stderr, /x\?\[2Jy\.cadenas/);
   });
-
-  test('un seul fichier à la fois au déchiffrement', () => {
-    assert.equal(cadenas(['unlock', 'a.cadenas', 'b.cadenas']).code, 2);
-  });
 });
 
 describe('entrée et sortie standard', () => {
@@ -363,8 +359,53 @@ describe('verify', () => {
     assert.equal(wrong.stderr.match(/Mot de passe incorrect/g).length, 2);
   });
 
-  test('unlock refuse toujours plusieurs fichiers : code 2', () => {
-    assert.equal(cadenas(['unlock', 'a.cadenas', 'b.cadenas']).code, 2);
+});
+
+describe('unlock sur plusieurs fichiers', () => {
+  before(() => {
+    mkdirSync(file('lot'));
+    for (const name of ['un.txt', 'deux.txt']) {
+      writeFileSync(file(`lot/${name}`), name);
+      cadenas(['lock', '--password-stdin', `lot/${name}`], 'pwd');
+      rmSync(file(`lot/${name}`));
+    }
+  });
+
+  test('un seul mot de passe, chaque résultat à côté de son original', () => {
+    const result = cadenas(['unlock', '--password-stdin', 'lot/un.txt.cadenas', 'lot/deux.txt.cadenas'], 'pwd');
+    assert.equal(result.code, 0, result.stderr);
+    assert.deepEqual(result.stderr.trim().replaceAll('\\', '/').split('\n'), [
+      '✔ Fichier déchiffré : lot/un.txt',
+      '✔ Fichier déchiffré : lot/deux.txt',
+      'Fichiers déchiffrés : 2 sur 2.',
+    ]);
+    assert.equal(readFileSync(file('lot/un.txt'), 'utf8'), 'un.txt');
+    assert.equal(readFileSync(file('lot/deux.txt'), 'utf8'), 'deux.txt');
+  });
+
+  test('une erreur n’arrête pas les suivants et n’écrase rien, code 1', () => {
+    writeFileSync(file('lot/un.txt'), 'à garder');
+    rmSync(file('lot/deux.txt'));
+    const result = cadenas(['unlock', '--password-stdin', 'lot/un.txt.cadenas', 'absent.age', 'lot/deux.txt.cadenas'], 'pwd');
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /^✖ .*un\.txt existe déjà/m);
+    assert.match(result.stderr, /^✖ absent\.age : Introuvable/m);
+    assert.match(result.stderr, /Fichiers déchiffrés : 1 sur 3\./);
+    assert.equal(readFileSync(file('lot/un.txt'), 'utf8'), 'à garder');
+    assert.equal(readFileSync(file('lot/deux.txt'), 'utf8'), 'deux.txt');
+  });
+
+  test('deux fichiers qui donnent le même nom : le second n’écrase pas le premier, même avec -f', () => {
+    writeFileSync(file('lot/un.txt'), 'version age');
+    cadenas(['lock', '--age', '--password-stdin', 'lot/un.txt'], 'pwd');
+    const result = cadenas(['unlock', '-f', '--password-stdin', 'lot/un.txt.cadenas', 'lot/un.txt.age'], 'pwd');
+    assert.equal(result.code, 1);
+    assert.match(result.stderr, /Fichiers déchiffrés : 1 sur 2\./);
+    assert.equal(readFileSync(file('lot/un.txt'), 'utf8'), 'un.txt');
+  });
+
+  test('-o est refusé : code 2', () => {
+    assert.equal(cadenas(['unlock', '-o', 'x.txt', 'a.cadenas', 'b.cadenas']).code, 2);
   });
 });
 

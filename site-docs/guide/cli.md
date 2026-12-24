@@ -61,7 +61,7 @@ cadenas passphrase                    # → phrase de passe aléatoire de 6 mots
 | Commande | Rôle |
 |---|---|
 | `lock <fichier\|dossier>…` | chiffre ; plusieurs fichiers ou un dossier donnent une archive `.zip` chiffrée |
-| `unlock <fichier>` | déchiffre un fichier `.cadenas` ou `.age` (format détecté automatiquement) |
+| `unlock <fichier>…` | déchiffre des fichiers `.cadenas` ou `.age` (format détecté automatiquement), chacun à côté de l'original |
 | `verify <fichier>…` | vérifie les fichiers et le mot de passe sans rien écrire |
 | `passphrase` | génère une phrase de passe aléatoire |
 

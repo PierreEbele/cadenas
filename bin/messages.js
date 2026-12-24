@@ -19,7 +19,7 @@ const HELP = {
 
 Utilisation :
   cadenas lock <fichier|dossier>...   chiffre (plusieurs fichiers ou un dossier → archive .zip chiffrée)
-  cadenas unlock <fichier>            déchiffre un fichier .cadenas ou .age
+  cadenas unlock <fichier>...         déchiffre des fichiers .cadenas ou .age
   cadenas verify <fichier>...         vérifie les fichiers et le mot de passe, sans rien écrire
   cadenas passphrase                  génère une phrase de passe aléatoire
 
@@ -55,7 +55,7 @@ Documentation : https://docs.getcadenas.com/`,
 
 Usage:
   cadenas lock <file|folder>...       encrypt (several files or a folder → encrypted .zip archive)
-  cadenas unlock <file>               decrypt a .cadenas or .age file
+  cadenas unlock <file>...            decrypt .cadenas or .age files
   cadenas verify <file>...            check the files and the password, without writing anything
   cadenas passphrase                  generate a random passphrase
 
@@ -100,7 +100,7 @@ export const MESSAGES = {
     'usage.hideNameLockOnly': '--hide-name ne s’utilise qu’avec lock.',
     'usage.hideNameStdin': '--hide-name ne s’utilise pas avec l’entrée standard, qui n’a pas de nom.',
     'usage.ageLockOnly': '--age ne s’utilise qu’avec lock : le format est détecté automatiquement.',
-    'usage.oneFile': '{command} traite un seul fichier à la fois.',
+    'usage.outputOneFile': '-o ne s’utilise qu’avec un seul fichier à déchiffrer.',
     'usage.verifyWrites': 'verify n’écrit aucun fichier : -o et -f ne s’utilisent pas avec.',
     'usage.passphraseFiles': 'passphrase ne prend pas de fichier.',
     'usage.words': '--words attend un nombre entier entre {min} et {max}.',
@@ -119,8 +119,9 @@ export const MESSAGES = {
     'done.decrypted': '✔ Fichier déchiffré : {path}',
     'done.verified': '✔ Fichier intact et mot de passe correct (format {format}, {size} une fois déchiffré).',
     'verify.intact': '✔ {path} : intact (format {format}, {size})',
-    'verify.failed': '✖ {path} : {message}',
-    'verify.summary': 'Fichiers intacts : {intact} sur {count}.',
+    'verify.summary': 'Fichiers intacts : {done} sur {count}.',
+    'unlock.summary': 'Fichiers déchiffrés : {done} sur {count}.',
+    'file.failed': '✖ {path} : {message}',
     skipped: 'Ignoré (lien ou fichier spécial) : {path}',
     cancelled: 'Annulé.',
     'error.prefix': 'Erreur : {message}',
@@ -157,7 +158,7 @@ export const MESSAGES = {
     'usage.hideNameLockOnly': '--hide-name only works with lock.',
     'usage.hideNameStdin': '--hide-name does not work with standard input, which has no name.',
     'usage.ageLockOnly': '--age only works with lock: the format is detected automatically.',
-    'usage.oneFile': '{command} processes one file at a time.',
+    'usage.outputOneFile': '-o can only be used with a single file to decrypt.',
     'usage.verifyWrites': 'verify writes no file: -o and -f cannot be used with it.',
     'usage.passphraseFiles': 'passphrase takes no file.',
     'usage.words': '--words expects a whole number between {min} and {max}.',
@@ -176,8 +177,9 @@ export const MESSAGES = {
     'done.decrypted': '✔ File decrypted: {path}',
     'done.verified': '✔ File intact and password correct ({format} format, {size} once decrypted).',
     'verify.intact': '✔ {path}: intact ({format} format, {size})',
-    'verify.failed': '✖ {path}: {message}',
-    'verify.summary': 'Intact files: {intact} of {count}.',
+    'verify.summary': 'Intact files: {done} of {count}.',
+    'unlock.summary': 'Decrypted files: {done} of {count}.',
+    'file.failed': '✖ {path}: {message}',
     skipped: 'Skipped (link or special file): {path}',
     cancelled: 'Cancelled.',
     'error.prefix': 'Error: {message}',

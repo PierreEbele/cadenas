@@ -5,7 +5,7 @@ _cadenas() {
   local -a commands password output
   commands=(
     'lock:encrypt a file, several files or a folder'
-    'unlock:decrypt a .cadenas or .age file'
+    'unlock:decrypt .cadenas or .age files'
     'verify:check a file and its password'
     'passphrase:generate a random passphrase'
   )
@@ -34,7 +34,7 @@ _cadenas() {
         '--hide-name[hide the file name]' \
         '*:file:_files'
       ;;
-    unlock | decrypt) _arguments $output $password '1:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
+    unlock | decrypt) _arguments $output $password '*:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
     verify) _arguments $password '*:encrypted file:_files -g "*.(cadenas|age)(-.)"' ;;
     passphrase)
       _arguments \

@@ -11,6 +11,8 @@ et le projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ### Ajouté
 
+- `cadenas unlock` accepte plusieurs fichiers : le mot de passe est demandé une
+  seule fois, et un fichier en erreur n'arrête pas les autres.
 - `cadenas verify` accepte plusieurs fichiers : le mot de passe est demandé une
   seule fois, chaque fichier a sa ligne, et le code de sortie ne vaut 0 que si
   tous sont intacts (#22).

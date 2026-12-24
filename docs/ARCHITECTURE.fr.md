@@ -25,7 +25,7 @@ même code chiffre et déchiffre dans le navigateur et dans Node.js.
 
 Tout passe par des flux (`ReadableStream<Uint8Array>`, API Web Streams),
 disponibles à l'identique dans les navigateurs et dans Node.js. Aucun
-fichier n'est chargé entièrement en mémoire.
+fichier n'est chargé entièrement en mémoire, sauf un texte age « armuré ».
 
 | Module | Rôle |
 |---|---|
@@ -55,6 +55,7 @@ auditées), `hash-wasm` (Argon2id en WebAssembly), `age-encryption` et
 - `files.js` collecte les fichiers d'un glisser-déposer ou d'un sélecteur,
   dossiers compris.
 - `strength.js` estime la solidité du mot de passe, à titre indicatif.
+- `text.js` retrouve un message chiffré (age « armuré ») dans un texte collé.
 - `i18n.js` contient les textes en français, anglais, espagnol et allemand.
 - `sw-template.js` est le modèle du service worker, qui met le site en cache
   pour le fonctionnement hors ligne. Sur Firefox et Safari, il sert aussi les
@@ -69,7 +70,7 @@ et génère `sw.js` avec la liste exacte des fichiers à mettre en cache.
 
 ## Ligne de commande (`bin/cadenas.js`)
 
-Commandes `lock`, `unlock`, `verify` et `passphrase`. La CLI lit des fichiers, des
+Commandes `lock`, `unlock`, `verify`, `rekey` et `passphrase`. La CLI lit des fichiers, des
 dossiers ou l'entrée standard, et écrit dans un fichier temporaire renommé
 seulement en cas de succès : une erreur ne laisse jamais de fichier
 partiel. `scripts/build-sea.js` en fait un exécutable autonome (Node.js
@@ -80,8 +81,9 @@ Single Executable Application).
 | Canal | Construit par | Contenu |
 |---|---|---|
 | GitHub Pages | `pages.yml`, à chaque push sur `main` | le site statique |
-| npm | `npm.yml`, à chaque tag | `bin/`, `src/`, `docs/FORMAT.md` |
+| npm | `npm.yml`, à chaque tag | `bin/`, `src/`, `completions/`, `docs/FORMAT.md` |
 | `ghcr.io/pierreebele/cadenas` | `docker.yml`, à chaque tag | nginx non root servant le site, avec les en-têtes de sécurité |
 | Releases GitHub | `release.yml`, à chaque tag | archive du site, exécutables autonomes, `SHA256SUMS`, attestations |
+| Homebrew, winget | `release.yml`, à chaque tag | formule et manifeste, voir [packaging/](../packaging/README.fr.md) |
 
 La vérification de ces livrables est décrite dans [SECURITY.fr.md](../SECURITY.fr.md).

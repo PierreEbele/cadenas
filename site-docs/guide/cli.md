@@ -11,6 +11,10 @@ site.
 brew install pierreebele/cadenas/cadenas
 ```
 
+```bash [winget (Windows)]
+winget install PierreEbele.cadenas
+```
+
 ```bash [npm (Node.js 22+)]
 npm install -g cadenas
 ```
@@ -20,6 +24,8 @@ npx cadenas lock rapport.pdf
 ```
 
 :::
+
+Une nouvelle version arrive sur winget quelques jours après sa sortie.
 
 ### Sans Node.js : exécutable autonome
 
@@ -50,7 +56,9 @@ décrites dans [Sécurité](/reference/security#vérifier-ce-que-vous-téléchar
 ```bash
 cadenas lock rapport.pdf              # → rapport.pdf.cadenas
 cadenas unlock rapport.pdf.cadenas    # → rapport.pdf
+cadenas unlock *.cadenas              # plusieurs fichiers, un seul mot de passe demandé
 cadenas verify rapport.pdf.cadenas    # vérifie le fichier et le mot de passe, sans rien écrire
+cadenas rekey rapport.pdf.cadenas     # change le mot de passe, sur place
 cadenas lock photos/                  # → photos.zip.cadenas (tout le dossier)
 cadenas lock a.pdf b.pdf              # → cadenas-AAAA-MM-JJ.zip.cadenas
 cadenas lock --age rapport.pdf        # → rapport.pdf.age, lisible par age / rage
@@ -125,8 +133,8 @@ cadenas verify projet.tar.cadenas --password-file ~/.cle && echo intact
 cadenas verify sauvegardes/*.cadenas --password-file ~/.cle
 ```
 
-Avec plusieurs fichiers, `verify` utilise le même mot de passe pour tous,
-continue après une erreur et ne renvoie `0` que si tous sont intacts.
+Avec plusieurs fichiers, `unlock` et `verify` utilisent le même mot de passe pour
+tous, continuent après une erreur et ne renvoient `0` que si tous réussissent.
 
 Comportement garanti :
 
@@ -135,7 +143,8 @@ Comportement garanti :
 - vers la sortie standard, un code de sortie non nul signale que les données
   sont incomplètes ;
 - les messages vont sur la sortie d'erreur, jamais dans les données ;
-- un fichier existant n'est jamais écrasé sans `-f`.
+- un fichier existant n'est jamais écrasé sans `-f`, sauf par `rekey`, qui ne
+  remplace le fichier qu'une fois le nouveau complet.
 
 | Code de sortie | Signification |
 |---|---|
@@ -143,6 +152,15 @@ Comportement garanti :
 | `1` | erreur (mauvais mot de passe, fichier altéré…) |
 | `2` | mauvaise utilisation (option inconnue…) |
 | `130` | annulation (Ctrl+C) |
+
+## Complétion du terminal
+
+Des scripts pour bash, zsh et fish complètent les commandes, les options et les
+fichiers. Ils sont dans le dossier
+[`completions/`](https://github.com/PierreEbele/cadenas/tree/main/completions) et
+dans le paquet npm ; le
+[README](https://github.com/PierreEbele/cadenas/blob/main/README.fr.md#ligne-de-commande)
+explique comment les installer.
 
 ## Langue des messages
 

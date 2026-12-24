@@ -26,6 +26,12 @@ dépose le fichier et tape le mot de passe. Rien n'est envoyé sur Internet :
 tout se passe dans ton navigateur.
 :::
 
+## Un texte court plutôt qu'un fichier
+
+Pour un code ou un identifiant, cliquez sur **Écrire un texte** sur
+[getcadenas.com](https://getcadenas.com/), puis collez le message chiffré dans
+votre e-mail ou votre messagerie : voir [Chiffrer un texte](./website#chiffrer-un-texte).
+
 ## Si le destinataire préfère un autre outil
 
 Chiffrez au format age (option `--age` en [ligne de commande](./cli)) : le
@@ -36,5 +42,6 @@ fichier `.age` s'ouvre aussi avec [age](https://age-encryption.org) ou
 
 Sans le mot de passe, rien du contenu. Il voit seulement le nom du fichier et
 sa taille approximative. Si le nom lui-même est sensible, renommez le fichier
-avant de le chiffrer, ou utilisez `cadenas lock --hide-name` : le nom est
-alors gardé à l'intérieur du fichier chiffré.
+avant de le chiffrer, ou cochez **Masquer le nom du fichier**
+(`cadenas lock --hide-name` en ligne de commande) : le nom est alors gardé à
+l'intérieur du fichier chiffré.

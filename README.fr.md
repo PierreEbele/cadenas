@@ -92,6 +92,11 @@ Version en ligne : **<https://getcadenas.com/>**
 2. Saisissez un mot de passe.
 3. Téléchargez le résultat.
 
+Pour ouvrir plusieurs fichiers chiffrés d'un coup, déposez-les ensemble : ils
+partagent un même mot de passe et reviennent dans une archive `.zip`. Pour un code
+ou une note, cliquez sur **Écrire un texte** : vous obtenez un message chiffré à
+coller dans un e-mail ou une messagerie.
+
 cadenas reconnaît tout seul si le fichier est à chiffrer ou à déchiffrer. Le site
 est disponible en français, en anglais, en espagnol et en allemand, selon la
 langue du navigateur.
@@ -138,6 +143,13 @@ Pour la construire vous-même : `docker build -t cadenas .`
 
 ```bash
 brew install pierreebele/cadenas/cadenas
+```
+
+**Avec winget** (Windows ; une nouvelle version y arrive quelques jours après sa
+sortie) :
+
+```bash
+winget install PierreEbele.cadenas
 ```
 
 **Avec Node.js** (22 ou plus récent) :
@@ -187,12 +199,13 @@ cadenas unlock projet.tar.cadenas -o - --password-file ~/.cle | tar x
 | `-o, --output <chemin>` | fichier de sortie (`-` : sortie standard) |
 | `-f, --force` | écrase le fichier de sortie s'il existe |
 | `--age` | chiffre au format age (avec `lock`) |
+| `--hide-name` | masque le nom du fichier (avec `lock`) |
 | `--password-file <fichier>` | lit le mot de passe dans un fichier (première ligne) |
 | `--password-stdin` | lit le mot de passe sur l'entrée standard |
 | `--new-password-file <fichier>` | lit le nouveau mot de passe dans un fichier (avec `rekey`) |
 | `-h, --help` / `-v, --version` | aide / version |
 | `-w, --words <n>` | nombre de mots de `passphrase` (6 par défaut) |
-| `--lang <fr\|en>` | langue des mots de `passphrase` (fr par défaut) |
+| `--lang <fr\|en>` | langue des mots de `passphrase` (par défaut, celle de l'interface) |
 
 Le mot de passe est demandé sans écho (deux fois pour chiffrer), directement dans
 le terminal même quand les données arrivent par l'entrée standard. Vers un
@@ -204,8 +217,8 @@ dans les données. Ils sont en français ou en anglais, selon la langue du syst�
 
 **Complétion du terminal** : les scripts sont dans [`completions/`](completions)
 et dans le paquet npm. Ils complètent les commandes, les options et les fichiers
-(seulement les `.cadenas` et `.age` après `unlock` et `verify`). Depuis une copie
-de ce dossier :
+(seulement les `.cadenas` et `.age` après `unlock`, `verify` et `rekey`). Depuis
+une copie de ce dossier :
 
 ```bash
 # bash, dans ~/.bashrc
@@ -241,7 +254,8 @@ Spécification complète du format `.cadenas` : [docs/FORMAT.fr.md](docs/FORMAT.
   à retenir et très solide. Le bouton « Générer une phrase de passe » du site (ou
   `cadenas passphrase`) en tire une au hasard : 6 mots, plus de 77 bits d'entropie.
 - **Un mot de passe oublié ne peut pas être récupéré.**
-- Le nom du fichier et sa taille approximative restent visibles.
+- Le nom du fichier et sa taille approximative restent visibles. Pour masquer le
+  nom : « Masquer le nom du fichier » sur le site, ou `--hide-name`.
 - Le format `.cadenas` n'a pas encore été audité par des spécialistes indépendants.
 
 Détails et signalement de vulnérabilités : [SECURITY.fr.md](SECURITY.fr.md).
@@ -259,8 +273,9 @@ const { format, stream } = await decrypt(streamFromBytes(sealed), 'mot de passe'
 const plain = await readAll(stream);
 ```
 
-`encrypt(flux, motDePasse, { format: 'age' })` produit un fichier age. Les erreurs
-sont des `CadenasError` avec un `code` stable (`WRONG_PASSWORD`, `CORRUPTED`,
+`encrypt(flux, motDePasse, { format: 'age' })` produit un fichier age ; avec
+`armor: true` en plus, un texte à copier-coller. Les types TypeScript sont inclus. Les
+erreurs sont des `CadenasError` avec un `code` stable (`WRONG_PASSWORD`, `CORRUPTED`,
 `TRUNCATED`, `UNKNOWN_FORMAT`…), documentés dans [`src/errors.js`](src/errors.js).
 
 ## Questions fréquentes

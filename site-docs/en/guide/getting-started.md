@@ -23,6 +23,7 @@ file, one password, from any device with a browser**.
 |---|---|
 | Encrypt or open a file without installing anything, even on a phone | [the website](./website) |
 | Send an encrypted file to someone | [the website](./sharing), with the "decrypt" page for the recipient |
+| Send a code, a login or a note, without a file | [the website](./website#encrypt-a-text), "Write a text" |
 | Automate, encrypt backups, work in a terminal | [the command line](./cli) |
 | Offer cadenas on your own server or network | [the Docker image](./docker) |
 | Add encryption to your application | [the JavaScript library](./library) |
@@ -66,6 +67,7 @@ somewhere safe: see [Choose a password](./passwords).
 :::
 
 - The file name and its approximate size remain visible. To hide the name,
-  use `--hide-name` on the [command line](./cli).
+  tick **Hide the file name** on the website, or use `--hide-name` on the
+  [command line](./cli).
 - The `.cadenas` format has not been audited by independent specialists yet.
   If you need a widely reviewed format, choose the [age format](./formats).

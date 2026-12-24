@@ -25,7 +25,7 @@ encrypts and decrypts in the browser and in Node.js.
 
 Everything goes through streams (`ReadableStream<Uint8Array>`, the Web
 Streams API), available identically in browsers and in Node.js. No file is
-ever loaded entirely into memory.
+ever loaded entirely into memory, except armored age text.
 
 | Module | Role |
 |---|---|
@@ -55,6 +55,7 @@ primitives), `hash-wasm` (Argon2id in WebAssembly), `age-encryption` and
 - `files.js` collects the files from a drag and drop or a file picker,
   folders included.
 - `strength.js` estimates password strength, as a guide only.
+- `text.js` finds an encrypted message (armored age) in pasted text.
 - `i18n.js` holds the texts in French, English, Spanish and German.
 - `sw-template.js` is the template of the service worker, which caches the
   site for offline use. On Firefox and Safari, it also serves large results
@@ -69,7 +70,7 @@ the security policy (CSP, `connect-src 'none'`) into the HTML, and generates
 
 ## Command line (`bin/cadenas.js`)
 
-Commands `lock`, `unlock`, `verify` and `passphrase`. The CLI reads files,
+Commands `lock`, `unlock`, `verify`, `rekey` and `passphrase`. The CLI reads files,
 folders or standard input, and writes to a temporary file that is renamed
 only on success: an error never leaves a partial file behind.
 `scripts/build-sea.js` turns it into a standalone executable (Node.js
@@ -80,8 +81,9 @@ Single Executable Application).
 | Channel | Built by | Contents |
 |---|---|---|
 | GitHub Pages | `pages.yml`, on every push to `main` | the static site |
-| npm | `npm.yml`, on every tag | `bin/`, `src/`, `docs/FORMAT.md` |
+| npm | `npm.yml`, on every tag | `bin/`, `src/`, `completions/`, `docs/FORMAT.md` |
 | `ghcr.io/pierreebele/cadenas` | `docker.yml`, on every tag | non-root nginx serving the site, with the security headers |
 | GitHub Releases | `release.yml`, on every tag | site archive, standalone executables, `SHA256SUMS`, attestations |
+| Homebrew, winget | `release.yml`, on every tag | formula and manifest, see [packaging/](../packaging/README.md) |
 
 How to verify these deliverables is described in [SECURITY.md](../SECURITY.md).

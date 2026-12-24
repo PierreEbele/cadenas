@@ -27,6 +27,12 @@ the password. Nothing is sent over the Internet: it all happens in your
 browser.
 :::
 
+## A short text instead of a file
+
+For a code or a login, click **Write a text** on
+[getcadenas.com](https://getcadenas.com/) and paste the encrypted message into
+your email or chat: see [Encrypt a text](./website#encrypt-a-text).
+
 ## If the recipient prefers another tool
 
 Encrypt in the age format (`--age` option on the [command line](./cli)): the
@@ -37,5 +43,5 @@ Encrypt in the age format (`--age` option on the [command line](./cli)): the
 
 Without the password, nothing of the content. They only see the file name and
 its approximate size. If the name itself is sensitive, rename the file before
-encrypting it, or use `cadenas lock --hide-name`: the name is then kept inside
-the encrypted file.
+encrypting it, or tick **Hide the file name** (`cadenas lock --hide-name` on the
+command line): the name is then kept inside the encrypted file.

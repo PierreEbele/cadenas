@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-24
+
+Encrypt a text to paste into a chat, decrypt several files at once, change the
+password of a file. The website is also in Spanish and German, and generated
+passphrases are longer. The file format does not change: files encrypted with
+earlier versions still open, and the other way round.
+
 ### Added
 
 - `cadenas rekey` changes the password of an encrypted file, without writing
@@ -30,12 +37,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - Generated passphrases have 6 words instead of 5: more than 77 bits of
   entropy. `cadenas passphrase --words 5` still gives 5.
+- Dependencies updated.
 
 ### Fixed
 
 - Website: the strength meter no longer rates names and dates as
   "Excellent" (`Jean-Dupont-1985`, `marseille-2024!`). It now counts words,
   numbers and repetitions the way an attacker would try them.
+
+### Security
+
+- Command line: control characters in displayed file names are replaced with
+  `?`, so a crafted name can no longer send escape sequences to the terminal.
 
 ### Documentation
 
@@ -394,7 +407,8 @@ In summary:
 
 - Project initialization: `package.json`, MIT license, README, `.editorconfig`, `.gitignore`.
 
-[Unreleased]: https://github.com/PierreEbele/cadenas/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/PierreEbele/cadenas/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/PierreEbele/cadenas/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/PierreEbele/cadenas/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/PierreEbele/cadenas/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/PierreEbele/cadenas/compare/v1.5.0...v1.6.0

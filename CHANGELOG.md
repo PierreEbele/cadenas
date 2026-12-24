@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Website: the strength meter no longer rates names and dates as
+  "Excellent" (`Jean-Dupont-1985`, `marseille-2024!`). It now counts words,
+  numbers and repetitions the way an attacker would try them.
+
 ## [1.7.1] - 2026-10-30
 
 Security fixes, documentation and contacts on getcadenas.com, and WinGet manifest schema updated to 1.28.0.
